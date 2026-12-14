@@ -54,56 +54,48 @@
   }
 }
 
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light;
-  --bg: #f7f9fb;
-  --surface: #ffffff;
-  --surface-2: #edf1f5;
-  --ink: #0a1931;
-  --muted: #4c5c68;
-  --subtle: #5b6b78;
-  --line: #d5dbe1;
-  --accent: #08795e;
-  --accent-hover: #066a52;
-  --accent-ink: #065a45;
-  --accent-soft: #ddf3ec;
-  --on-accent: #ffffff;
-  --logo: #0a1931;
+  --bg: light-dark(#f4f2e9, #151913);
+  --surface: light-dark(#fffef8, #20251c);
+  --surface-2: light-dark(#e9eadf, #252d22);
+  --ink: light-dark(#192018, #f4f2e9);
+  --muted: light-dark(#515b4c, #bbc4b3);
+  --subtle: light-dark(#515b4c, #a5b19e);
+  --line: light-dark(#cdd1c2, #454e40);
+  --accent: light-dark(#365618, #daf879);
+  --accent-hover: light-dark(#254207, #e8ffa9);
+  --accent-ink: var(--accent);
+  --accent-soft: light-dark(#e2ebcc, #354225);
+  --on-accent: light-dark(#fffef8, #192018);
+  --logo: var(--ink);
+  --focus: light-dark(#5d721f, #daf879);
+  --stage: #20291e;
+  --stage-ink: #f4f2e9;
+  --stage-muted: #c2cebb;
+  --stage-line: #62705a;
+  --action-bg: #daf879;
+  --action-hover: #c8e858;
+  --action-ink: #192018;
+  --error: light-dark(#972f2b, #ffb4ab);
+  --font-display: 'Instrument Serif', Georgia, serif;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a1931;
-  --surface: #0f2142;
-  --surface-2: #14294f;
-  --ink: #f7f9fb;
-  --muted: #b0b6be;
-  --subtle: #9aa5b4;
-  --line: #26395a;
-  --accent: #1de9b1;
-  --accent-hover: #5cf0ca;
-  --accent-ink: #5cf0ca;
-  --accent-soft: #0c3a47;
-  --on-accent: #0a1931;
-  --logo: #1de9b1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0a1931;
-    --surface: #0f2142;
-    --surface-2: #14294f;
-    --ink: #f7f9fb;
-    --muted: #b0b6be;
-    --subtle: #9aa5b4;
-    --line: #26395a;
-    --accent: #1de9b1;
-    --accent-hover: #5cf0ca;
-    --accent-ink: #5cf0ca;
-    --accent-soft: #0c3a47;
-    --on-accent: #0a1931;
-    --logo: #1de9b1;
   }
 }
 
@@ -123,6 +115,10 @@
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-logo: var(--logo);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-line: var(--stage-line);
   --radius-sm: 4px;
   --radius-md: 8px;
 }
@@ -172,41 +168,95 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
     border-radius: inherit;
-  }
-
-  /* Transition theme colours only after first paint to avoid a flash. */
-  body.theme-ready,
-  body.theme-ready * {
-    transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      border-color 150ms ease;
   }
 }
 
 @layer components {
-
   /* Layout wrapper. Named "shell" to avoid Tailwind's built-in `container`,
      whose breakpoint max-widths would take precedence. */
   .shell {
-    width: 100%;
-    max-width: 72rem;
+    width: min(100% - 2rem, 75rem);
     margin-inline: auto;
-    padding-inline: 1rem;
+  }
+
+  @media (min-width: 375px) {
+    .shell {
+      width: min(100% - 2.5rem, 75rem);
+    }
   }
 
   @media (min-width: 640px) {
     .shell {
-      padding-inline: 1.5rem;
+      width: min(100% - 4rem, 75rem);
     }
   }
 
-  @media (min-width: 1024px) {
-    .shell {
-      padding-inline: 2rem;
+  .editorial-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 2.1rem + 1.4vw, 3.4375rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button--primary {
+    background: var(--action-bg);
+    color: var(--action-ink);
+  }
+
+  .button--primary:hover {
+    background: var(--action-hover);
+  }
+
+  .button--secondary {
+    border-color: var(--subtle);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .button--secondary:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .button:active {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .stage {
+    background: var(--stage);
+    color: var(--stage-ink);
+    --focus: var(--action-bg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button,
+    .nav-link {
+      transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
     }
   }
 
@@ -248,22 +298,7 @@
   }
 
   .section-pad {
-    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
-  }
-
-  /* Visually hide the brand name on very narrow screens. */
-  @media (max-width: 399.98px) {
-    .brand-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+    padding-block: clamp(2.5rem, 1.7rem + 3vw, 4.5rem);
   }
 
   .nav-link {
@@ -343,89 +378,15 @@
   [data-copy-email].copied .icon-copy {
     display: none;
   }
-
-  /* Work diagram boxes and connectors. */
-  .diagram-box {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 4px;
-    padding: 0.75rem 1rem;
-    font-size: 14px;
-    line-height: 1.4;
-    text-align: center;
-    color: var(--ink);
-  }
-
-  .diagram-box-accent {
-    border-color: var(--accent);
-  }
-
-  .flow-arrow {
-    position: relative;
-    height: 1px;
-    background: var(--line);
-  }
-
-  .flow-arrow::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: -3.5px;
-    width: 0;
-    height: 0;
-    border-left: 7px solid var(--line);
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
-  }
-
-  .diagram-arrow-down {
-    color: var(--subtle);
-    font-size: 16px;
-    line-height: 1.2;
-    padding: 0.25rem 0;
-  }
 }
 
-/* Motion */
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise-in {
-    animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(100ms + var(--i, 0) * 60ms);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-
-/* Page cross-fade via the View Transition API. */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: ease;
 }
 
 /* Print */
@@ -436,9 +397,10 @@
     margin: 12mm;
   }
 
-  /* Force the print palette: white paper, navy ink, Teal Deep accent, navy logo. */
+  /* Keep the printed CV legible in either screen theme. */
   :root,
   :root[data-theme='dark'] {
+    color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-2: #edf1f5;

@@ -18,6 +18,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
     "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/instrument-serif": "5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/manrope": "^5.3.0",
     "@iconify-json/devicon-plain": "^1.2.61",

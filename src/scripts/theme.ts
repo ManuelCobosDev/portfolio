@@ -18,14 +18,6 @@ const syncLabel = (btn: HTMLButtonElement) => {
 };
 
 export function initTheme() {
-  // Enable colour transitions only after first paint to avoid a theme flash.
-  const ready = () => document.body.classList.add('theme-ready');
-  if (document.readyState === 'complete') {
-    ready();
-  } else {
-    window.addEventListener('load', ready, { once: true });
-  }
-
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     syncLabel(btn);
   }
