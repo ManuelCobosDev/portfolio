@@ -12,11 +12,12 @@ interface Props {
   lang: Lang;
   entries: NavEntry[];
   alternateHref: string;
+  alternateLabel?: string;
   cvCurrent: boolean;
   workCurrent: boolean;
 }
 
-const { lang, entries, alternateHref, cvCurrent, workCurrent } = Astro.props;
+const { lang, entries, alternateHref, alternateLabel, cvCurrent, workCurrent } = Astro.props;
 const homeHref = lang === 'es' ? '/' : '/en/';
 const cvHref = lang === 'es' ? '/cv/' : '/en/cv/';
 const menuProps = { lang, entries, homeHref, cvHref, cvCurrent, workCurrent };
@@ -37,7 +38,7 @@ const menuProps = { lang, entries, homeHref, cvHref, cvCurrent, workCurrent };
     <NavMenu {...menuProps} />
 
     <div class="flex shrink-0 items-center gap-1">
-      <LangSwitch lang={lang} href={alternateHref} />
+      <LangSwitch lang={lang} href={alternateHref} label={alternateLabel} />
       <ThemeToggle lang={lang} />
 
       <details data-menu class="lg:hidden">

@@ -6,9 +6,10 @@ import { ui } from '../i18n/ui';
 interface Props {
   lang: Lang;
   href: string;
+  label?: string;
 }
 
-const { lang, href } = Astro.props;
+const { lang, href, label } = Astro.props;
 const other = lang === 'es' ? 'en' : 'es';
 ---
 
@@ -16,7 +17,7 @@ const other = lang === 'es' ? 'en' : 'es';
   href={href}
   hreflang={other}
   lang={other}
-  aria-label={pick(ui['lang.switchLabel'], lang)}
+  aria-label={label ?? pick(ui['lang.switchLabel'], lang)}
   class="mono-label text-ink hover:bg-surface-2 inline-flex h-11 w-11 items-center justify-center rounded-sm transition-colors"
 >
   {pick(ui['lang.switchText'], lang)}

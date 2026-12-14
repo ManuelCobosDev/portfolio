@@ -49,4 +49,6 @@ test('the 404 recovery page offers both language paths', async ({ page }) => {
   await expect(page.locator('main a[href="/en/"]')).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('link', { name: 'English homepage' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
 });
