@@ -230,6 +230,15 @@ for (const p of pages) {
   });
   $('svg[aria-hidden="true"]').each(() => {});
 
+  $('picture:has(source[data-project-dark]) [srcset]').each((_, source) => {
+    const candidates = ($(source).attr('srcset') ?? '').split(',').map((item) => item.trim().split(/\s+/)[0]);
+    for (const candidate of candidates) {
+      if (!candidate.startsWith('/images/projects/') || !existsSync(join(dist, candidate))) {
+        fail(`${p.url}: project screenshot ${candidate} is missing.`);
+      }
+    }
+  });
+
   // 9. Landmarks
   if ($('main').length !== 1) fail(`${p.url}: expected exactly one <main>.`);
   if ($('header').length !== 1) fail(`${p.url}: expected exactly one banner <header>.`);

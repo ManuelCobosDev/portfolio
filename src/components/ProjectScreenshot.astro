@@ -11,25 +11,30 @@ interface Props {
 }
 
 const { image, lang, sizes, decorative = false, loading = 'lazy' } = Astro.props;
-const base = `/images/projects/${image.file}`;
+const file = pick(image.file, lang);
+const base = `/images/projects/${file}`;
+const srcset = (suffix = '') => `${base}${suffix}-720.webp 720w, ${base}${suffix}.webp ${image.width}w`;
 ---
 
-<img
-  src={`${base}.webp`}
-  srcset={`${base}-720.webp 720w, ${base}.webp ${image.width}w`}
-  width={image.width}
-  height={image.height}
-  alt={decorative ? '' : pick(image.alt, lang)}
-  sizes={sizes}
-  loading={loading}
-  decoding="async"
-/>
+<picture>
+  <source data-project-dark media="(prefers-color-scheme: dark)" srcset={srcset('-dark')} {sizes} />
+  <img
+    src={`${base}.webp`}
+    srcset={srcset()}
+    width={image.width}
+    height={image.height}
+    alt={decorative ? '' : pick(image.alt, lang)}
+    sizes={sizes}
+    loading={loading}
+    decoding="async"
+  />
+</picture>
 
 <style>
   img {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--radius, 8px);
+    border-radius: var(--radius-md);
   }
 </style>
