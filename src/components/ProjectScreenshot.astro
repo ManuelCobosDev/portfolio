@@ -1,0 +1,35 @@
+---
+import type { ProjectImage } from '../data/projects';
+import { pick, type Lang } from '../i18n/utils';
+
+interface Props {
+  image: ProjectImage;
+  lang: Lang;
+  sizes: string;
+  decorative?: boolean;
+  loading?: 'eager' | 'lazy';
+}
+
+const { image, lang, sizes, decorative = false, loading = 'lazy' } = Astro.props;
+const base = `/images/projects/${image.file}`;
+---
+
+<img
+  src={`${base}.webp`}
+  srcset={`${base}-720.webp 720w, ${base}.webp ${image.width}w`}
+  width={image.width}
+  height={image.height}
+  alt={decorative ? '' : pick(image.alt, lang)}
+  sizes={sizes}
+  loading={loading}
+  decoding="async"
+/>
+
+<style>
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius, 8px);
+  }
+</style>

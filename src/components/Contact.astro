@@ -10,53 +10,96 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-
-const paragraph = {
-  es: 'Si tienes una oportunidad o quieres hablar de un proyecto, escríbeme por correo o por LinkedIn.',
-  en: 'If you have an opportunity or want to talk about a project, email me or reach out on LinkedIn.',
-} as const;
-
-const addressLine = {
-  es: 'Cáceres, Extremadura, España · Remoto',
-  en: 'Cáceres, Extremadura, Spain · Remote',
-} as const;
+const id = lang === 'es' ? 'contacto' : 'contact';
+const title = lang === 'es' ? 'Hablemos' : 'Let’s talk';
+const workMode = lang === 'es' ? 'Disponible para trabajar en remoto' : 'Available for remote work';
+const addressLine = `${pick(profile.location, lang)} · ${workMode}`;
 ---
 
-<div class="flex flex-col items-start gap-6">
-  <p class="text-ink max-w-[56ch]">{paragraph[lang]}</p>
+<section id={id} class="stage contact-section" aria-labelledby={`${id}-title`}>
+  <div class="shell section-pad">
+    <h2 id={`${id}-title`} class="editorial-title contact-title">{title}</h2>
+    <address class="contact-location">{addressLine}</address>
 
-  <a
-    href={`mailto:${profile.email}`}
-    class="text-accent hover:text-accent-hover text-[clamp(1.5rem,1rem+2.5vw,2.5rem)] leading-[1.15] font-medium tracking-[-0.02em] [overflow-wrap:anywhere] underline decoration-1 underline-offset-[0.2em] hover:decoration-2"
-  >
-    {profile.email}
-  </a>
+    <a href={`mailto:${profile.email}`} data-copy-source class="contact-address">
+      {profile.email}
+    </a>
 
-  <div class="flex flex-wrap items-center gap-3">
-    <a
-      href={`mailto:${profile.email}`}
-      class="bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-11 items-center rounded-md px-5 py-3 text-[15px] font-semibold transition-colors"
-    >
-      {pick(ui['email.write'], lang)}
-    </a>
-    <a
-      href={profile.linkedin}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="border-accent text-accent hover:bg-accent-soft inline-flex min-h-11 items-center rounded-md border px-5 py-3 text-[15px] font-semibold transition-colors"
-    >
-      LinkedIn
-    </a>
-    <a
-      href={profile.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="border-accent text-accent hover:bg-accent-soft inline-flex min-h-11 items-center rounded-md border px-5 py-3 text-[15px] font-semibold transition-colors"
-    >
-      GitHub
-    </a>
-    <CopyEmail lang={lang} />
+    <div class="contact-actions">
+      <a href={`mailto:${profile.email}`} class="button button--primary">
+        {pick(ui['email.write'], lang)}
+      </a>
+      <a
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="button button--secondary contact-secondary"
+      >
+        LinkedIn
+      </a>
+      <a
+        href={profile.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="button button--secondary contact-secondary"
+      >
+        GitHub
+      </a>
+      <CopyEmail lang={lang} />
+    </div>
   </div>
+</section>
 
-  <address class="text-muted text-[15px] not-italic">{addressLine[lang]}</address>
-</div>
+<style>
+  .contact-title {
+    font-size: clamp(2.5rem, 2rem + 2.5vw, 4.75rem);
+  }
+
+  .contact-location {
+    margin-top: 0.75rem;
+    color: var(--stage-muted);
+    font-style: normal;
+  }
+
+  .contact-address {
+    display: inline-block;
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    padding-block: 0.35rem;
+    font-size: clamp(1.125rem, 0.9rem + 1.1vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .contact-address:hover {
+    color: var(--action-bg);
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  .contact-secondary,
+  .contact-section :global([data-copy-email]) {
+    background: transparent;
+    border-color: var(--stage-muted);
+    color: var(--stage-ink);
+  }
+
+  .contact-secondary:hover,
+  .contact-section :global([data-copy-email]:hover) {
+    background: var(--stage-ink);
+    color: var(--stage);
+  }
+
+  .contact-section :global([data-copy-status]) {
+    color: var(--stage-muted);
+  }
+</style>

@@ -1,0 +1,261 @@
+---
+import type { Project } from '../../data/projects';
+import { projectPath, projectSectionHref } from '../../data/projects';
+import { pick, type Lang } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../lib/site';
+import Contact from '../Contact.astro';
+import ExternalLink from '../ExternalLink.astro';
+import ProjectScreenshot from '../ProjectScreenshot.astro';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const name = pick(project.name, lang);
+const title = `${name} | Manuel Cobos Solís`;
+const description = pick(project.metaDescription, lang);
+const canonical = SITE + projectPath(lang, project.slug);
+const spanishUrl = SITE + projectPath('es', project.slug);
+const englishUrl = SITE + projectPath('en', project.slug);
+const ogImage = `${SITE}/og/project-${project.slug}.jpg`;
+const expTitle = pick({ es: 'Decisión de ingeniería', en: 'Engineering decision' }, lang);
+const summarySections = [
+  { title: pick({ es: 'Contexto', en: 'Context' }, lang), text: pick(project.context, lang) },
+  { title: pick({ es: 'Mi contribución', en: 'My contribution' }, lang), text: pick(project.contribution, lang) },
+  { title: expTitle, text: pick(project.decision, lang) },
+];
+
+const demo = {
+  href: project.website,
+  label: project.websiteFirst
+    ? pick({ es: 'Abrir la demo', en: 'Open live demo' }, lang)
+    : pick({ es: 'Ver web publicada', en: 'Open live site' }, lang),
+};
+const code = {
+  href: project.repository,
+  label: pick({ es: 'Ver repositorio', en: 'View repository' }, lang),
+};
+const actions = project.websiteFirst ? [demo, code] : [code, demo];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: lang === 'es' ? 'es-ES' : 'en',
+      isPartOf: { '@id': `${SITE}/#website` },
+      mainEntity: { '@id': `${canonical}#project` },
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${canonical}#project`,
+      name,
+      description: pick(project.summary, lang),
+      url: project.website,
+      codeRepository: project.repository,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  canonical={canonical}
+  alternates={{ es: spanishUrl, en: englishUrl, xDefault: spanishUrl }}
+  ogType="website"
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogImageAlt={pick(project.image.alt, lang)}
+  jsonLd={jsonLd}
+>
+  <article aria-labelledby="case-title">
+    <div class="case-intro shell">
+      <a class="back-link" href={pick(projectSectionHref, lang)}>
+        {pick({ es: 'Volver a proyectos', en: 'Back to work' }, lang)}
+      </a>
+      <div class="case-identity">
+        <p class="mono-label case-category">{pick(project.category, lang)}</p>
+        <h1 class="editorial-title case-title" id="case-title">{name}</h1>
+        <p class="case-summary">{pick(project.summary, lang)}</p>
+      </div>
+      <div class="case-actions">
+        {
+          actions.map((action, index) => (
+            <ExternalLink
+              href={action.href}
+              lang={lang}
+              class={index === 0 ? 'button button--primary' : 'button button--secondary'}
+            >
+              {action.label}
+            </ExternalLink>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="case-stage">
+      <figure class="shell case-figure">
+        <ProjectScreenshot image={project.image} lang={lang} sizes="(min-width: 1200px) 1040px, 91vw" loading="eager" />
+        <figcaption class="mono-label">{pick(project.image.caption, lang)}</figcaption>
+      </figure>
+    </div>
+
+    <div class="case-body shell">
+      {
+        summarySections.map(({ title, text }, index) => (
+          <section aria-labelledby={`case-section-${index}`} class="case-note">
+            <h2 id={`case-section-${index}`}>{title}</h2>
+            <p>{text}</p>
+            {index === 2 && (
+              <ExternalLink href={project.evidence} lang={lang} class="evidence-link">
+                {pick(
+                  project.slug === 'lpic'
+                    ? { es: 'Leer el servicio de examen', en: 'Read the exam service' }
+                    : { es: 'Ver las pruebas del repositorio', en: 'Browse the repository tests' },
+                  lang,
+                )}
+              </ExternalLink>
+            )}
+          </section>
+        ))
+      }
+      <ul class="mono-label case-stack" aria-label={pick({ es: 'Tecnologías', en: 'Technologies' }, lang)}>
+        {project.stack.map((item) => <li>{item}</li>)}
+      </ul>
+      {
+        project.detailImage && (
+          <figure class="detail-figure">
+            <ProjectScreenshot image={project.detailImage} lang={lang} sizes="(min-width: 900px) 780px, 90vw" />
+            <figcaption class="mono-label">{pick(project.detailImage.caption, lang)}</figcaption>
+          </figure>
+        )
+      }
+    </div>
+  </article>
+  <Contact lang={lang} />
+</BaseLayout>
+
+<style>
+  .case-intro {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    padding-block: clamp(1.75rem, 5vw, 4.5rem);
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .back-link,
+  .evidence-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    text-underline-offset: 0.23em;
+    text-decoration: underline;
+  }
+
+  .back-link:hover,
+  .evidence-link:hover {
+    color: var(--accent-hover);
+  }
+
+  .case-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .case-identity {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .case-category {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .case-title {
+    font-size: clamp(3rem, 7vw, 5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .case-summary {
+    max-width: 66ch;
+    color: var(--muted);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+  }
+
+  .case-stage {
+    background-color: var(--stage);
+    color: var(--stage-ink);
+  }
+
+  .case-figure {
+    max-width: 68rem;
+    padding-block: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .case-figure figcaption,
+  .detail-figure figcaption {
+    margin-top: 0.625rem;
+  }
+
+  .case-figure figcaption {
+    color: var(--stage-muted);
+  }
+
+  .case-body {
+    max-width: 53rem;
+    display: grid;
+    gap: clamp(1.125rem, 2.5vw, 1.75rem);
+    padding-block: clamp(2.25rem, 6vw, 4.75rem);
+  }
+
+  .case-note {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .case-note h2 {
+    font-size: clamp(1.25rem, 3vw, 1.625rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .case-note p,
+  .detail-figure figcaption {
+    color: var(--muted);
+  }
+
+  .case-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-stack li {
+    padding: 0.25rem 0.5rem;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 8px);
+  }
+</style>

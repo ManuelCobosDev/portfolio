@@ -1,14 +1,13 @@
 ---
 import type { Lang } from '../../i18n/utils';
 import { pick } from '../../i18n/utils';
-import { ui } from '../../i18n/ui';
 import { profile } from '../../data/profile';
 import { degrees, certifications } from '../../data/education';
 import { stackGroups } from '../../data/stack';
 import { fullYearsSince } from '../../lib/years';
 import { CV_PDF_PATH, CV_PDF_NAME } from '../../lib/site';
 import Experience from '../Experience.astro';
-import Logo from '../Logo.astro';
+import Contact from '../Contact.astro';
 
 interface Props {
   lang: Lang;
@@ -34,35 +33,14 @@ const headings = {
   certifications: lang === 'es' ? 'Certificaciones e idiomas' : 'Certifications and languages',
 };
 
-const h2Class =
-  'mt-10 border-t border-line pt-4 text-[1.5rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink';
+const h2Class = 'editorial-title cv-section-title mt-10 border-t border-line pt-4';
 ---
 
-<div class="shell section-pad cv-doc">
-  <div class="no-print mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-end">
-    <a
-      href={pdfHref}
-      download={CV_PDF_NAME}
-      class="bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-11 w-full items-center justify-center rounded-md px-5 py-3 text-[15px] font-semibold transition-colors md:w-auto"
-    >
-      {pick(ui['cv.download'], lang)}
-    </a>
-    <button
-      type="button"
-      data-print-pdf
-      data-pdf-href={pdfHref}
-      class="border-accent text-accent hover:bg-accent-soft inline-flex min-h-11 w-full items-center justify-center rounded-md border px-5 py-3 text-[15px] font-semibold transition-colors md:w-auto"
-    >
-      {pick(ui['cv.print'], lang)}
-    </button>
-  </div>
-
-  <div class="max-w-[72ch]">
-    <Logo variant="mark" decorative class="mb-5 h-[30px] w-auto" />
-    <h1 class="text-ink text-[clamp(2.5rem,1.6rem+4vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em]">
-      {profile.name}
-    </h1>
-    <p class="text-muted mt-3 text-[clamp(1.25rem,1rem+1vw,1.75rem)] leading-[1.25]">{pick(profile.role, lang)}</p>
+<div class="cv-doc">
+  <div class="shell section-pad cv-hero">
+    <p class="cv-kicker mono-label no-print">{lang === 'es' ? 'Currículum' : 'Résumé'}</p>
+    <h1 class="editorial-title cv-title">{profile.name}</h1>
+    <p class="cv-role text-muted mt-3">{pick(profile.role, lang)}</p>
     <p class="text-muted mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <span>{locationLine}</span>
       <span aria-hidden="true" class="text-subtle">·</span>
@@ -94,106 +72,145 @@ const h2Class =
         class="text-accent hover:text-accent-hover underline decoration-1 underline-offset-[0.2em]">manuelcobos.dev</a
       >
     </p>
+    <div class="cv-actions no-print">
+      <a href={pdfHref} download={CV_PDF_NAME} class="button button--primary">
+        {lang === 'es' ? 'Descargar CV en PDF' : 'Download PDF résumé'}
+      </a>
+      <a href={pdfHref} target="_blank" rel="noopener noreferrer" data-print-pdf class="button button--secondary">
+        {lang === 'es' ? 'Abrir PDF para imprimir' : 'Open PDF to print'}
+      </a>
+    </div>
   </div>
 
-  <div class="max-w-[72ch]">
-    <h2 class={h2Class}>{headings.profile}</h2>
-    <p class="text-ink mt-4">{profileText[lang]}</p>
+  <div class="cv-paper">
+    <div class="shell section-pad">
+      <div class="cv-reading">
+        <h2 class={h2Class}>{headings.profile}</h2>
+        <p class="text-ink mt-4">{profileText[lang]}</p>
 
-    <h2 class={h2Class}>{headings.experience}</h2>
-    <div class="mt-2">
-      <Experience lang={lang} showTech={false} />
-    </div>
+        <h2 class={h2Class}>{headings.experience}</h2>
+        <div class="mt-2">
+          <Experience lang={lang} showTech={false} />
+        </div>
 
-    <h2 class={h2Class}>{headings.stack}</h2>
-    <div class="mt-2">
-      <dl>
-        {
-          stackGroups.map((group) => (
-            <div class="border-line grid grid-cols-1 gap-1 border-t py-3 sm:grid-cols-[11rem_1fr] sm:gap-6">
-              <dt class="text-muted font-sans text-[13px] font-medium">{pick(group.label, lang)}</dt>
-              <dd>
-                <ul class="middot-list text-ink text-[15px] leading-relaxed">
-                  {pick(group.items, lang).map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
+        <h2 class={h2Class}>{headings.stack}</h2>
+        <div class="mt-2">
+          <dl>
+            {
+              stackGroups.map((group) => (
+                <div class="border-line grid grid-cols-1 gap-1 border-t py-3 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                  <dt class="text-muted font-sans text-[13px] font-medium">{pick(group.label, lang)}</dt>
+                  <dd>
+                    <ul class="middot-list text-ink text-[15px] leading-relaxed">
+                      {pick(group.items, lang).map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
 
-    <h2 class={h2Class}>{headings.education}</h2>
-    <div class="mt-2">
-      {
-        degrees.map((degree) => (
-          <div class="print-avoid-break border-line grid grid-cols-1 gap-1 border-b py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
-            <p class="mono-label tnum text-muted whitespace-nowrap sm:order-2">{degree.period}</p>
-            <div class="sm:order-1">
-              <p class="text-ink text-base font-medium">{pick(degree.title, lang)}</p>
-              <p class="text-muted text-[15px]">{degree.org}</p>
-            </div>
-          </div>
-        ))
-      }
-    </div>
+        <h2 class={h2Class}>{headings.education}</h2>
+        <div class="mt-2">
+          {
+            degrees.map((degree) => (
+              <div class="print-avoid-break border-line grid grid-cols-1 gap-1 border-b py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+                <p class="mono-label tnum text-muted whitespace-nowrap sm:order-2">{degree.period}</p>
+                <div class="sm:order-1">
+                  <p class="text-ink text-base font-medium">{pick(degree.title, lang)}</p>
+                  <p class="text-muted text-[15px]">{degree.org}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
 
-    <h2 class={h2Class}>{headings.certifications}</h2>
-    <div class="mt-2">
-      {
-        certifications.map((cert) => (
-          <div class="print-avoid-break border-line grid grid-cols-1 gap-1 border-b py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
-            <p class="mono-label text-muted whitespace-nowrap sm:order-2">{pick(cert.issuer, lang)}</p>
-            <p class="text-ink text-base font-medium sm:order-1">{pick(cert.title, lang)}</p>
-          </div>
-        ))
-      }
+        <h2 class={h2Class}>{headings.certifications}</h2>
+        <div class="mt-2">
+          {
+            certifications.map((cert) => (
+              <div class="print-avoid-break border-line grid grid-cols-1 gap-1 border-b py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] sm:items-baseline sm:gap-6">
+                <p class="mono-label text-muted [overflow-wrap:anywhere] sm:order-2">{pick(cert.issuer, lang)}</p>
+                <p class="text-ink text-base font-medium sm:order-1">{pick(cert.title, lang)}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print-pdf]')) {
-    button.addEventListener('click', () => {
-      const href = button.dataset.pdfHref ?? '';
-      const iframe = document.createElement('iframe');
-      iframe.setAttribute('aria-hidden', 'true');
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.src = href;
+<div class="no-print">
+  <Contact lang={lang} />
+</div>
 
-      let settled = false;
-      const remove = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        iframe.remove();
-      };
-      const openInTab = () => {
-        if (settled) return;
-        remove();
-        window.open(href, '_blank', 'noopener');
-      };
-      const timer = window.setTimeout(openInTab, 3000);
-
-      iframe.addEventListener('load', () => {
-        if (settled) return;
-        try {
-          iframe.contentWindow?.focus();
-          iframe.contentWindow?.print();
-          window.setTimeout(remove, 1000);
-        } catch {
-          openInTab();
-        }
-      });
-
-      document.body.appendChild(iframe);
-    });
+<style>
+  .cv-kicker {
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
-</script>
+
+  .cv-title {
+    margin-top: 0.625rem;
+    font-size: clamp(3rem, 2rem + 4vw, 4.75rem);
+  }
+
+  .cv-role {
+    max-width: 40ch;
+    font-size: clamp(1.125rem, 1rem + 0.65vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  .cv-hero a {
+    overflow-wrap: anywhere;
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+
+  .cv-paper {
+    background: var(--surface);
+  }
+
+  .cv-reading {
+    max-width: 48.75rem;
+  }
+
+  .cv-section-title {
+    font-size: clamp(2.5rem, 2.1rem + 1vw, 3.4375rem);
+    line-height: 1.05;
+  }
+
+  .cv-section-title:first-child {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  @media (max-width: 31rem) {
+    .cv-actions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media print {
+    .cv-hero,
+    .cv-paper > .shell {
+      padding: 0;
+    }
+
+    .cv-reading {
+      max-width: none;
+    }
+  }
+</style>

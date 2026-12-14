@@ -1,49 +1,39 @@
 export function initActiveSection() {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
-  if (!links.length) return;
+  const bySection = new Map<HTMLElement, HTMLAnchorElement[]>();
 
-  const byId = new Map<string, HTMLAnchorElement>();
   for (const link of links) {
-    const href = link.getAttribute('href') ?? '';
-    const hashIndex = href.indexOf('#');
-    if (hashIndex === -1) continue;
-    const id = href.slice(hashIndex + 1);
-    if (id) byId.set(id, link);
+    if (link.pathname !== location.pathname || !link.hash) continue;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) continue;
+    const group = bySection.get(target) ?? [];
+    group.push(link);
+    bySection.set(target, group);
   }
-  if (!byId.size) return;
+  if (!bySection.size) return;
 
-  const setCurrent = (id: string | null) => {
-    for (const [key, link] of byId) {
-      if (key === id) {
-        link.setAttribute('aria-current', 'true');
-        link.classList.add('is-current');
-      } else {
-        link.removeAttribute('aria-current');
-        link.classList.remove('is-current');
+  const setCurrent = (current?: HTMLElement) => {
+    for (const [section, group] of bySection) {
+      for (const link of group) {
+        const active = section === current;
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+        link.classList.toggle('is-current', active);
       }
     }
   };
 
-  const visible = new Set<string>();
-
+  const visible = new Set<Element>();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target.id);
-        else visible.delete(entry.target.id);
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
       }
-      if (visible.size === 0) {
-        setCurrent(null);
-        return;
-      }
-      const first = [...byId.keys()].find((id) => visible.has(id));
-      setCurrent(first ?? null);
+      setCurrent([...bySection.keys()].find((section) => visible.has(section)));
     },
     { rootMargin: '-35% 0px -60% 0px', threshold: 0 },
   );
 
-  for (const id of byId.keys()) {
-    const target = document.getElementById(id);
-    if (target) observer.observe(target);
-  }
+  for (const section of bySection.keys()) observer.observe(section);
 }

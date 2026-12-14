@@ -3,7 +3,7 @@ import type { Lang } from '../../i18n/utils';
 import { pick } from '../../i18n/utils';
 import { ui } from '../../i18n/ui';
 import Hero from '../Hero.astro';
-import SectionShell from '../SectionShell.astro';
+import Projects from '../Projects.astro';
 import About from '../About.astro';
 import Experience from '../Experience.astro';
 import StackCore from '../StackCore.astro';
@@ -16,40 +16,103 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const isSpanish = lang === 'es';
+const cvHref = isSpanish ? '/cv/' : '/en/cv/';
 
 const ids = {
-  about: lang === 'es' ? 'sobre-mi' : 'about',
-  experience: lang === 'es' ? 'experiencia' : 'experience',
+  about: isSpanish ? 'sobre-mi' : 'about',
+  experience: isSpanish ? 'experiencia' : 'experience',
   stack: 'stack',
-  education: lang === 'es' ? 'formacion' : 'education',
-  contact: lang === 'es' ? 'contacto' : 'contact',
+  education: isSpanish ? 'formacion' : 'education',
 };
-
-let counter = 0;
-const num = () => String(++counter).padStart(2, '0');
 ---
 
 <Hero lang={lang} />
 
-<SectionShell number={num()} id={ids.about} title={pick(ui['section.about'], lang)}>
-  <About lang={lang} />
-</SectionShell>
+<Projects lang={lang} />
 
-<SectionShell number={num()} id={ids.experience} title={pick(ui['section.experience'], lang)}>
-  <Experience lang={lang} />
-</SectionShell>
-
-<SectionShell number={num()} id={ids.stack} title={pick(ui['section.stack'], lang)}>
-  <div class="space-y-10">
-    <StackCore />
-    <StackGroups lang={lang} />
+<section id={ids.experience} aria-labelledby="home-experience" class="home-section home-section--experience">
+  <div class="shell">
+    <h2 id="home-experience" class="editorial-title">{pick(ui['section.experience'], lang)}</h2>
+    <div class="home-experience">
+      <Experience lang={lang} compact />
+    </div>
+    <a class="button button--secondary" href={cvHref}>
+      {isSpanish ? 'Ver trayectoria completa en el CV' : 'See full experience in my résumé'}
+    </a>
   </div>
-</SectionShell>
+</section>
 
-<SectionShell number={num()} id={ids.education} title={pick(ui['section.education'], lang)}>
-  <Education lang={lang} />
-</SectionShell>
+<section id={ids.about} aria-labelledby="home-about" class="home-section">
+  <div class="shell section-grid">
+    <h2 id="home-about" class="editorial-title">{pick(ui['section.about'], lang)}</h2>
+    <About lang={lang} />
+  </div>
+</section>
 
-<SectionShell number={num()} id={ids.contact} title={pick(ui['section.contact'], lang)}>
-  <Contact lang={lang} />
-</SectionShell>
+<section id={ids.stack} aria-labelledby="home-stack" class="home-section">
+  <div class="shell">
+    <h2 id="home-stack" class="editorial-title">{pick(ui['section.stack'], lang)}</h2>
+    <div class="home-stack">
+      <StackCore />
+      <details>
+        <summary>{isSpanish ? 'Ver tecnologías por área' : 'See technologies by area'}</summary>
+        <StackGroups lang={lang} />
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id={ids.education} aria-labelledby="home-education" class="home-section">
+  <div class="shell section-grid">
+    <h2 id="home-education" class="editorial-title">{pick(ui['section.education'], lang)}</h2>
+    <Education lang={lang} />
+  </div>
+</section>
+
+<Contact lang={lang} />
+
+<style>
+  .home-section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2.5rem, 5.3vw, 5rem);
+  }
+
+  .home-section--experience {
+    background: var(--surface);
+  }
+
+  .home-experience {
+    margin-block: 1.25rem 1.75rem;
+  }
+
+  .section-grid {
+    display: grid;
+    gap: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .home-stack {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .home-stack details {
+    border-block: 1px solid var(--line);
+  }
+
+  .home-stack summary {
+    min-height: 44px;
+    padding-block: 0.75rem;
+    cursor: pointer;
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  @media (min-width: 56rem) {
+    .section-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+      align-items: start;
+    }
+  }
+</style>

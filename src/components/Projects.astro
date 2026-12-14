@@ -1,0 +1,140 @@
+---
+import { projectPath, projectSectionId, projects } from '../data/projects';
+import { pick, type Lang } from '../i18n/utils';
+import ProjectScreenshot from './ProjectScreenshot.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const [featured, ...otherProjects] = projects;
+const heading = pick({ es: 'Proyectos seleccionados', en: 'Selected work' }, lang);
+const sectionId = pick(projectSectionId, lang);
+const headingId = `${sectionId}-title`;
+---
+
+<section class="projects shell" id={sectionId} aria-labelledby={headingId}>
+  <h2 class="editorial-title" id={headingId}>{heading}</h2>
+
+  <article class="stage featured" aria-labelledby="featured-project">
+    <div class="featured-content">
+      <p class="mono-label featured-category">{pick(featured.category, lang)}</p>
+      <h3 class="editorial-title featured-title" id="featured-project">{pick(featured.name, lang)}</h3>
+      <p class="featured-summary">{pick(featured.summary, lang)}</p>
+      <a href={projectPath(lang, featured.slug)} class="button button--primary">
+        {pick({ es: 'Ver caso LPIC-1', en: 'Explore the LPIC-1 case' }, lang)}
+      </a>
+    </div>
+    <div class="featured-image">
+      <ProjectScreenshot image={featured.image} lang={lang} sizes="(min-width: 800px) 48vw, 90vw" />
+    </div>
+  </article>
+
+  {
+    otherProjects.map((project) => (
+      <article class="project-row" aria-labelledby={`project-${project.slug}`}>
+        <div>
+          <p class="mono-label project-category">{pick(project.category, lang)}</p>
+          <h3 id={`project-${project.slug}`}>{pick(project.name, lang)}</h3>
+          <p class="project-summary">{pick(project.summary, lang)}</p>
+        </div>
+        <a href={projectPath(lang, project.slug)} class="button button--secondary">
+          {pick({ es: 'Ver caso técnico', en: 'View technical case' }, lang)}
+        </a>
+      </article>
+    ))
+  }
+</section>
+
+<style>
+  .projects {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .featured {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    padding: clamp(1.125rem, 3vw, 2.5rem);
+    color: var(--stage-ink);
+    background-color: var(--stage);
+    border-radius: var(--radius-md);
+  }
+
+  .featured-content {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .featured-category,
+  .project-category {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .featured-category {
+    color: var(--action-bg);
+  }
+
+  .featured-title {
+    font-size: clamp(2.5rem, 4.25vw, 3.75rem);
+  }
+
+  .featured-summary {
+    color: var(--stage-muted);
+    max-width: 42ch;
+  }
+
+  .featured-content :global(.button) {
+    margin-top: 0.25rem;
+  }
+
+  .featured-image {
+    overflow: hidden;
+    border: 1px solid var(--stage-line, var(--line));
+    border-radius: var(--radius-md);
+  }
+
+  .project-row {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(1.125rem, 2.5vw, 1.75rem);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .project-category {
+    color: var(--accent);
+  }
+
+  .project-row h3 {
+    margin-block: 0.2rem;
+    font-size: clamp(1.375rem, 2.25vw, 1.875rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .project-summary {
+    color: var(--muted);
+  }
+
+  @media (min-width: 50rem) {
+    .featured {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+
+    .project-row {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 2rem;
+    }
+  }
+</style>
