@@ -3,83 +3,169 @@ import type { Lang } from '../i18n/utils';
 import { pick } from '../i18n/utils';
 import { ui } from '../i18n/ui';
 import { profile } from '../data/profile';
-import Ficha from './Ficha.astro';
-import ExternalLink from './ExternalLink.astro';
+import { PORTRAIT } from '../lib/portrait';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const cvHref = lang === 'es' ? '/cv/' : '/en/cv/';
+const isSpanish = lang === 'es';
+const cvHref = isSpanish ? '/cv/' : '/en/cv/';
+const workHref = isSpanish ? '#proyectos' : '#projects';
 
-const lead = {
-  es: 'Java y Spring Boot en el servidor, Angular en el cliente. Desarrollo microservicios y aplicaciones web para el sector bancario, con mensajería sobre Kafka y RabbitMQ. Vivo en Cáceres y trabajo en remoto.',
-  en: 'Java and Spring Boot on the server, Angular on the client. I build microservices and web applications for the banking sector, with messaging on Kafka and RabbitMQ. Based in Cáceres, working remotely.',
-} as const;
+const content = isSpanish
+  ? {
+      location: 'Cáceres · Remoto desde España',
+      role: 'Desarrollador Full Stack · Backend Java',
+      summary:
+        'Desarrollo microservicios con Java y Spring Boot y aplicaciones web con Angular para el sector bancario.',
+      projects: 'Ver proyectos',
+      portrait: 'Retrato de Manuel Cobos Solís',
+    }
+  : {
+      location: 'Cáceres · Remote from Spain',
+      role: 'Full Stack Developer · Java Backend',
+      summary: 'I build Java and Spring Boot microservices and Angular web applications for the banking sector.',
+      projects: 'View projects',
+      portrait: 'Portrait of Manuel Cobos Solís',
+    };
+
+const emptyImage = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
 ---
 
-<section class="section-pad">
-  <div class="shell grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-    <div class="flex flex-col justify-center lg:col-span-7">
-      <p class="text-muted flex items-center gap-2.5 text-[15px]">
-        <span class="bg-accent inline-block h-2 w-2 rounded-full" aria-hidden="true"></span>
-        {pick(ui.status, lang)}
-      </p>
-
-      <h1 class="text-ink mt-6 text-[clamp(2.5rem,1.6rem+4vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.02em]">
-        {profile.name}<span class="sr-only">, </span>
-        <span
-          class="text-muted mt-3 block text-[clamp(1.25rem,1rem+1vw,1.75rem)] leading-[1.25] font-normal tracking-[-0.01em]"
-        >
-          {pick(profile.role, lang)}
-        </span>
+<section class="shell" aria-labelledby="home-title">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="mono-label hero-location">{content.location}</p>
+      <h1 id="home-title">
+        <span class="hero-given-name">{profile.givenName}</span>{' '}{profile.familyName}
       </h1>
-
-      <p class="text-ink mt-6 max-w-[56ch] text-[clamp(1.125rem,1rem+0.5vw,1.375rem)] leading-[1.55]">
-        {lead[lang]}
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a
-          href={`mailto:${profile.email}`}
-          class="rise-in bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-11 items-center rounded-md px-5 py-3 text-[15px] font-semibold transition-colors"
-          style="--i:0"
-        >
-          {pick(ui['cta.contact'], lang)}
-        </a>
-        <a
-          href={cvHref}
-          class="rise-in border-accent text-accent hover:bg-accent-soft inline-flex min-h-11 items-center rounded-md border px-5 py-3 text-[15px] font-semibold transition-colors"
-          style="--i:1"
-        >
-          {pick(ui['cta.cv'], lang)}
-        </a>
+      <p class="hero-role">{content.role}</p>
+      <p class="hero-summary">{content.summary}</p>
+      <div class="hero-actions">
+        <a class="button button--primary" href={workHref}>{content.projects}</a>
+        <a class="button button--secondary" href={cvHref}>{pick(ui['cta.cv'], lang)}</a>
       </div>
-
-      <p class="mt-6 flex items-center gap-2 text-[15px]">
-        <ExternalLink
-          href={profile.linkedin}
-          lang={lang}
-          rel="me noopener noreferrer"
-          class="text-accent hover:text-accent-hover underline decoration-1 underline-offset-[0.2em] hover:decoration-2"
-        >
-          LinkedIn
-        </ExternalLink>
-        <span class="text-subtle" aria-hidden="true">·</span>
-        <ExternalLink
-          href={profile.github}
-          lang={lang}
-          rel="me noopener noreferrer"
-          class="text-accent hover:text-accent-hover underline decoration-1 underline-offset-[0.2em] hover:decoration-2"
-        >
-          GitHub
-        </ExternalLink>
-      </p>
     </div>
 
-    <div class="lg:col-span-5">
-      <Ficha lang={lang} />
-    </div>
+    <figure class="hero-portrait">
+      <picture>
+        <source media={PORTRAIT.media} srcset={PORTRAIT.srcset} sizes={PORTRAIT.sizes} />
+        <img
+          src={emptyImage}
+          width={PORTRAIT.width}
+          height={PORTRAIT.height}
+          alt={content.portrait}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <figcaption class="mono-label">{profile.employer} · {profile.client}</figcaption>
+    </figure>
   </div>
 </section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 4.5rem);
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(2.5rem, 4.15vw, 4.5rem);
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .hero-location {
+    margin-bottom: 1rem;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2.5rem, 12.3vw, 3.8rem);
+    font-weight: 800;
+    line-height: 0.99;
+    letter-spacing: -0.06em;
+    text-wrap: initial;
+  }
+
+  .hero-given-name {
+    display: block;
+  }
+
+  .hero-role {
+    margin-top: 1rem;
+    color: var(--ink);
+    font-size: clamp(1.375rem, 5.85vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.19;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-summary {
+    max-width: 56ch;
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+
+  .hero-portrait {
+    display: none;
+    align-self: center;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .hero-portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.05;
+    border-radius: 0.25rem;
+    background: var(--surface);
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+
+  .hero-portrait figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 240px;
+    }
+
+    .hero-portrait {
+      display: block;
+    }
+
+    .hero-given-name {
+      display: inline;
+    }
+
+    .hero-role {
+      font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+    }
+
+    h1 {
+      font-size: clamp(3.35rem, 7.5vw - 0.5rem, 6.25rem);
+    }
+  }
+</style>

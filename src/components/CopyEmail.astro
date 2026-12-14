@@ -30,6 +30,7 @@ const { lang } = Astro.props;
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-email]');
   for (const button of buttons) {
+    let feedbackTimeout: number | undefined;
     button.addEventListener('click', async () => {
       const email = button.dataset.email ?? '';
       let copied = true;
@@ -37,7 +38,7 @@ const { lang } = Astro.props;
         await navigator.clipboard.writeText(email);
       } catch {
         copied = false;
-        const mailLink = document.querySelector<HTMLAnchorElement>(`a[href="mailto:${email}"]`);
+        const mailLink = button.closest('section')?.querySelector<HTMLAnchorElement>('[data-copy-source]');
         if (mailLink) {
           const range = document.createRange();
           range.selectNodeContents(mailLink);
@@ -51,7 +52,8 @@ const { lang } = Astro.props;
         status.textContent = (copied ? button.dataset.labelCopied : button.dataset.labelFailed) ?? '';
       }
       button.classList.toggle('copied', copied);
-      window.setTimeout(() => {
+      window.clearTimeout(feedbackTimeout);
+      feedbackTimeout = window.setTimeout(() => {
         button.classList.remove('copied');
         if (status) status.textContent = '';
       }, 2000);

@@ -2,8 +2,23 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import icon from 'astro-icon';
 import { defineConfig } from 'astro/config';
+import { projectPath, projects } from './src/data/projects.ts';
 
 const SITE = 'https://manuelcobos.dev';
+const projectAlternates = new Map(
+  projects.flatMap(({ slug }) => {
+    const es = new URL(projectPath('es', slug), SITE).href;
+    const en = new URL(projectPath('en', slug), SITE).href;
+    const links = [
+      { url: es, lang: 'es-ES' },
+      { url: en, lang: 'en' },
+    ];
+    return [
+      [es, links],
+      [en, links],
+    ];
+  }),
+);
 
 export default defineConfig({
   site: SITE,
@@ -50,6 +65,10 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'es', locales: { es: 'es-ES', en: 'en' } },
       filter: (page) => !page.includes('/404'),
+      serialize(item) {
+        const links = projectAlternates.get(item.url);
+        return links ? { ...item, links } : item;
+      },
     }),
   ],
   vite: { plugins: [tailwindcss()] },

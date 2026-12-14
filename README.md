@@ -1,8 +1,7 @@
 # manuelcobos.dev
 
 Portfolio personal de Manuel Cobos Solís, desarrollador Full Stack con orientación
-backend. Es un sitio estático bilingüe (español e inglés) con páginas de inicio y
-currículum, y las imágenes Open Graph generadas en el build.
+backend. Es un sitio estático bilingüe (español e inglés) con páginas de inicio, currículum y casos de proyectos, y las imágenes Open Graph generadas en el build.
 
 - **Sitio en producción:** <https://manuelcobos.dev>
 - **Repositorio:** <https://github.com/ManuelCobosDev/portfolio>
@@ -13,7 +12,7 @@ currículum, y las imágenes Open Graph generadas en el build.
 - Astro 7 con salida estática e i18n integrado. Todo el sitio se prerenderiza.
 - Tailwind CSS 4 a través de `@tailwindcss/vite`, sin config JS de Tailwind.
 - `astro-icon` con los sets `lucide`, `simple-icons` y `devicon-plain`.
-- Manrope (variable 400-800) y JetBrains Mono (400/500) autoalojadas en `public/fonts`. Nada depende de CDNs externos.
+- Manrope Variable, Instrument Serif y JetBrains Mono autoalojadas en `public/fonts`. Nada depende de CDNs externos.
 - `satori` y `@resvg/resvg-js` para las imágenes Open Graph; `sharp` para los iconos de marca.
 - Playwright y `@axe-core/playwright` para las pruebas end-to-end y de accesibilidad; `cheerio` para el QA estático del HTML.
 - TypeScript estricto (`astro/tsconfigs/strict`) y Prettier.
@@ -54,7 +53,7 @@ del sistema con `PW_CHANNEL=msedge` o `PW_CHANNEL=chrome`.
 ├─ scripts/                    # prepare-assets, brand-assets y qa
 ├─ src/
 │  ├─ components/              # componentes de la interfaz (pages/ para vistas compuestas)
-│  ├─ data/                    # profile, experience, education, stack, nav
+│  ├─ data/                    # profile, experience, education, stack, nav, projects
 │  ├─ i18n/                    # ui.ts (textos) y utils.ts (tipo L<T> y helper pick)
 │  ├─ layouts/                 # plantilla base
 │  ├─ lib/                     # jsonld, nav, site, years
@@ -73,6 +72,7 @@ del sistema con `PW_CHANNEL=msedge` o `PW_CHANNEL=chrome`.
 | Qué                                               | Dónde                                                        |
 | ------------------------------------------------- | ------------------------------------------------------------ |
 | Perfil, correo, enlaces, ubicación, rol e idiomas | `src/data/profile.ts`                                        |
+| Casos de proyecto, decisiones y enlaces           | `src/data/projects.ts`                                       |
 | Experiencia profesional                           | `src/data/experience.ts`                                     |
 | Formación y certificaciones                       | `src/data/education.ts`                                      |
 | Stack técnico (core y agrupado)                   | `src/data/stack.ts`                                          |
@@ -96,7 +96,7 @@ su SHA-256 (`Get-FileHash` en PowerShell) y actualiza `CV_PDF_PATH` en
 
 ## SEO, indexación y Open Graph
 
-- **Idiomas y URL.** Español sin prefijo (`/`, `/cv/`) e inglés bajo `/en/`.
+- **Idiomas y URL.** Español sin prefijo (`/`, `/cv/`, `/proyectos/:slug/`) e inglés bajo `/en/` (los casos usan `/en/projects/:slug/`).
   `trailingSlash: 'always'`, así que toda ruta termina en
   `/`. Cada página declara su `canonical` y los `alternates` es / en /
   x-default.
@@ -108,8 +108,8 @@ su SHA-256 (`Get-FileHash` en PowerShell) y actualiza `CV_PDF_PATH` en
   Applebot-Extended y CCBot), y apunta al sitemap. El `robots.txt` de Cloudflare
   debe seguir desactivado para que no lo sustituya por el suyo.
 - **`/llms.txt`.** Resumen del sitio en texto plano, pensado para modelos.
-- **Open Graph.** `/og/*.png` (1200×630, fondo navy) se generan en el build con
-  `satori` y `@resvg/resvg-js`: `home-es`, `home-en`, `cv-es` y `cv-en`.
+- **Open Graph.** Las imágenes de inicio y CV, de 1200×630 px, se generan en el build con
+  `satori` y `@resvg/resvg-js`: `home-es`, `home-en`, `cv-es` y `cv-en`. Los casos sirven tarjetas JPG de las mismas dimensiones desde `public/og/`.
 - **JSON-LD.** `Person`, `ProfilePage` y `WebSite` en la home; `Person` y
   `WebPage` en el CV, con `@id` estables.
 - **Verificación de buscadores.** `Seo.astro` emite `google-site-verification` y

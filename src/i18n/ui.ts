@@ -2,6 +2,7 @@ import type { L } from './utils';
 
 export const ui = {
   skip: { es: 'Saltar al contenido', en: 'Skip to content' },
+  'nav.projects': { es: 'Proyectos', en: 'Projects' },
   'nav.about': { es: 'Sobre mí', en: 'About' },
   'nav.experience': { es: 'Experiencia', en: 'Experience' },
   'nav.stack': { es: 'Stack', en: 'Stack' },

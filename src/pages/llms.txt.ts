@@ -3,11 +3,15 @@ import { CV_PDF_PATH } from '../lib/site';
 
 export const GET: APIRoute = async () => {
   const pages = [
-    '- [Inicio](https://manuelcobos.dev/): presentación, experiencia, stack, formación y contacto',
+    '- [Inicio](https://manuelcobos.dev/): presentación, proyectos, experiencia, stack, formación y contacto',
     '- [CV](https://manuelcobos.dev/cv/): currículum imprimible',
     `- [CV (PDF)](https://manuelcobos.dev${CV_PDF_PATH})`,
     '- [English home](https://manuelcobos.dev/en/)',
     '- [English résumé](https://manuelcobos.dev/en/cv/)',
+    '- [Aula Linux LPIC-1](https://manuelcobos.dev/proyectos/lpic/)',
+    '- [Este portfolio](https://manuelcobos.dev/proyectos/portfolio/)',
+    '- [LPIC-1 Linux Classroom](https://manuelcobos.dev/en/projects/lpic/)',
+    '- [This portfolio](https://manuelcobos.dev/en/projects/portfolio/)',
     `- [Résumé (PDF)](https://manuelcobos.dev${CV_PDF_PATH})`,
   ];
 

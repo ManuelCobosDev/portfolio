@@ -9,27 +9,44 @@ interface Props {
   entries: NavEntry[];
   homeHref: string;
   cvHref: string;
+  cvCurrent: boolean;
+  workCurrent: boolean;
+  mobile?: boolean;
 }
 
-const { lang, entries, homeHref, cvHref } = Astro.props;
+const { lang, entries, homeHref, cvHref, cvCurrent, workCurrent, mobile = false } = Astro.props;
+const cvLabel = pick(ui['nav.cv'], lang);
+const links = entries.map((entry) => ({
+  ...entry,
+  href: `${homeHref}#${entry.id}`,
+}));
+const contactIndex = links.findIndex(({ key }) => key === 'contact');
+links.splice(contactIndex < 0 ? links.length : contactIndex, 0, {
+  key: 'cv',
+  id: '',
+  label: cvLabel,
+  href: cvHref,
+});
 ---
 
-<nav aria-label={pick(ui['nav.label'], lang)} class="hidden items-center gap-6 lg:flex">
+<nav
+  aria-label={pick(ui['nav.label'], lang)}
+  class={mobile ? 'shell flex flex-col py-2' : 'hidden items-center gap-6 lg:flex'}
+>
   {
-    entries.map((entry) => (
+    links.map(({ key, href, label }) => (
       <a
-        href={`${homeHref}#${entry.id}`}
-        data-nav-link
-        class="nav-link text-muted inline-flex min-h-11 min-w-11 items-center justify-center text-[14px] font-semibold transition-colors"
+        href={href}
+        data-nav-link={key !== 'cv' ? '' : undefined}
+        aria-current={key === 'cv' && cvCurrent ? 'page' : undefined}
+        class:list={[
+          'nav-link text-ink inline-flex min-h-11 min-w-11 items-center font-bold',
+          mobile ? 'border-line border-b py-2 last:border-b-0' : 'px-1 text-[15px]',
+          { 'is-current': (key === 'cv' && cvCurrent) || (key === 'projects' && workCurrent) },
+        ]}
       >
-        {entry.label}
+        {label}
       </a>
     ))
   }
-  <a
-    href={cvHref}
-    class="nav-link text-muted inline-flex min-h-11 min-w-11 items-center justify-center text-[14px] font-semibold transition-colors"
-  >
-    {pick(ui['nav.cv'], lang)}
-  </a>
 </nav>
