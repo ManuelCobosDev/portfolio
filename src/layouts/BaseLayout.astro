@@ -14,7 +14,11 @@ const props = Astro.props;
 const { lang, alternates } = props;
 
 const entries = visibleNav(lang);
-const alternateHref = (lang === 'es' ? alternates.en : alternates.es).replace(SITE, '');
+const pathname = new URL(props.canonical).pathname;
+const recoveryPage = pathname === '/404.html';
+const alternateHref = recoveryPage ? '/en/' : (lang === 'es' ? alternates.en : alternates.es).replace(SITE, '');
+const cvCurrent = pathname === '/cv/' || pathname === '/en/cv/';
+const workCurrent = pathname.startsWith('/proyectos/') || pathname.startsWith('/en/projects/');
 const htmlLang = lang === 'es' ? 'es-ES' : 'en';
 ---
 
@@ -25,8 +29,15 @@ const htmlLang = lang === 'es' ? 'es-ES' : 'en';
   </head>
   <body class="bg-bg text-ink">
     <SkipLink lang={lang} />
-    <Header lang={lang} entries={entries} alternateHref={alternateHref} />
-    <main id="main">
+    <Header
+      lang={lang}
+      entries={entries}
+      alternateHref={alternateHref}
+      alternateLabel={recoveryPage ? 'English homepage' : undefined}
+      cvCurrent={cvCurrent}
+      workCurrent={workCurrent}
+    />
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer lang={lang} alternateHref={alternateHref} />

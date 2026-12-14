@@ -6,23 +6,20 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-
 const paragraphs = {
   es: [
-    'Desarrollador Full Stack con orientación backend: Java 17/21, Spring Boot, Angular y microservicios. Actualmente en Viewnext desarrollando para Banco Santander.',
-    'Llevo más de 2 años construyendo aplicaciones y más de 1 llevando funcionalidades de principio a fin: diseño de la API con OpenAPI (API-first), desarrollo, pruebas e2e, calidad de código y despliegue a producción en entornos bancarios de alta disponibilidad, trabajando con metodologías ágiles.',
-    'Mi base técnica: backend con Java y Spring Boot (MVC, Security, Data, Batch), microservicios y APIs REST con arquitectura hexagonal, DDD y TDD; mensajería y eventos con Apache Kafka, RabbitMQ y WebSockets; frontend con TypeScript y Angular (versiones 15 a 20 en producción), RxJS, Signals, Angular Material, NgRx y tests con Vitest.',
-    'Estoy abierto a oportunidades como Full Stack Developer, Backend Developer o Frontend Developer, en remoto desde España.',
+    'Trabajo en Viewnext desarrollando aplicaciones internas para Banco Santander. Mi enfoque principal es el backend con Java y Spring Boot, y también trabajo en Angular cuando el cambio llega a la interfaz.',
+    'Un ejemplo de mi trabajo es un microservicio que distribuye una petición a varios servicios y se conecta a distintas bases de datos mediante credenciales gestionadas en Vault. Mi trabajo también abarca diseño de APIs con OpenAPI, pruebas y despliegue.',
+    'Estoy abierto a oportunidades Full Stack, Backend o Frontend en remoto desde España.',
   ],
   en: [
-    'Backend-oriented Full Stack Developer: Java 17/21, Spring Boot, Angular and microservices. Currently at Viewnext, developing for Banco Santander.',
-    'I have spent over 2 years building applications and over 1 delivering features end to end: API design with OpenAPI (API-first), development, e2e testing, code quality and deployment to production in high-availability banking environments, working with agile methodologies.',
-    'My technical foundation: backend with Java and Spring Boot (MVC, Security, Data, Batch), microservices and REST APIs with hexagonal architecture, DDD and TDD; messaging and events with Apache Kafka, RabbitMQ and WebSockets; frontend with TypeScript and Angular (versions 15 to 20 in production), RxJS, Signals, Angular Material, NgRx and testing with Vitest.',
-    'I am open to opportunities as a Full Stack Developer, Backend Developer or Frontend Developer, working remotely from Spain.',
+    'I build internal applications for Banco Santander at Viewnext. My main focus is the backend with Java and Spring Boot, and I also work in Angular when a change reaches the interface.',
+    'One example of my work is a microservice that sends a request to multiple services and connects to different databases using credentials managed in Vault. My work also covers API design with OpenAPI, testing and deployment.',
+    'I am open to Full Stack, Backend or Frontend roles, working remotely from Spain.',
   ],
 } as const;
 ---
 
-<div class="max-w-[68ch] space-y-5">
+<div class="max-w-[65ch] space-y-4">
   {paragraphs[lang].map((text) => <p class="text-ink">{text}</p>)}
 </div>

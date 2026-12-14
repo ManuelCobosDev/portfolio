@@ -12,8 +12,8 @@ const MONOGRAM_PATHS = [
   'M140.284 11.716A40 40 0 1 0 140.284 68.284L128.971 56.971A24 24 0 1 1 128.971 23.029Z',
 ];
 
-const NAVY = '#0A1931';
-const TEAL = '#1DE9B1';
+const INK = '#20291E';
+const LIME = '#DAF879';
 
 /** Builds the monogram inside a square canvas; maskable icons use a full-bleed square. */
 function monogramSvg({ size, bg, color, scale, tx, ty, rx = 0 }) {
@@ -61,8 +61,8 @@ export async function generateIcons(dir = publicDir) {
     ]),
   );
 
-  const apple = monogramSvg({ size: 180, bg: NAVY, color: TEAL, scale: 0.7699, tx: 36, ty: 59.2 });
-  await sharp(Buffer.from(apple)).flatten({ background: NAVY }).png().toFile(path.join(dir, 'apple-touch-icon.png'));
+  const apple = monogramSvg({ size: 180, bg: INK, color: LIME, scale: 0.7699, tx: 36, ty: 59.2 });
+  await sharp(Buffer.from(apple)).flatten({ background: INK }).png().toFile(path.join(dir, 'apple-touch-icon.png'));
 
   await sharp(faviconSvg).resize(192, 192).png().toFile(path.join(dir, 'icon-192.png'));
   await sharp(faviconSvg).resize(512, 512).png().toFile(path.join(dir, 'icon-512.png'));
@@ -71,8 +71,11 @@ export async function generateIcons(dir = publicDir) {
     const scale = (size * 0.5) / 141;
     const tx = (size - 141 * scale) / 2;
     const ty = (size - 80 * scale) / 2;
-    const maskable = monogramSvg({ size, bg: NAVY, color: TEAL, scale, tx, ty });
-    await sharp(Buffer.from(maskable)).flatten({ background: NAVY }).png().toFile(path.join(dir, `icon-maskable-${size}.png`));
+    const maskable = monogramSvg({ size, bg: INK, color: LIME, scale, tx, ty });
+    await sharp(Buffer.from(maskable))
+      .flatten({ background: INK })
+      .png()
+      .toFile(path.join(dir, `icon-maskable-${size}.png`));
   }
 
   console.log('[brand-assets] icons written.');

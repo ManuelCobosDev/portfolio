@@ -16,16 +16,15 @@ test.describe('CV PDF', () => {
       expect(readFileSync(file!).subarray(0, 4).toString('latin1')).toBe('%PDF');
     });
 
-    test(`print button embeds or opens the CV PDF on ${route}`, async ({ page }) => {
+    test(`print link opens the CV PDF on ${route}`, async ({ page, request }) => {
       await page.goto(route);
-      const framePromise = page
-        .waitForSelector(`iframe[src*="${pdfPath}"]`, { state: 'attached', timeout: 5000 })
-        .catch(() => null);
-      const popupPromise = page.waitForEvent('popup', { timeout: 5000 }).catch(() => null);
-      await page.locator('[data-print-pdf]').click();
-      const [frame, popup] = await Promise.all([framePromise, popupPromise]);
-      expect(frame !== null || popup !== null).toBe(true);
-      if (popup) await popup.close();
+      const link = page.locator('[data-print-pdf]');
+      await expect(link).toHaveAttribute('href', pdfPath);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+      const response = await request.get(pdfPath);
+      expect(response.ok()).toBe(true);
+      expect((await response.body()).subarray(0, 4).toString('latin1')).toBe('%PDF');
     });
   }
 

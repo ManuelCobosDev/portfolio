@@ -1,4 +1,4 @@
-const prefersDark = (): boolean => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 /** Tema efectivo: un `data-theme` explícito manda; si no hay elección del usuario,
  *  se usa la preferencia del sistema. Debe coincidir con la cascada de tokens en
@@ -7,7 +7,7 @@ const currentTheme = (): 'light' | 'dark' => {
   const attr = document.documentElement.dataset.theme;
   if (attr === 'dark') return 'dark';
   if (attr === 'light') return 'light';
-  return prefersDark() ? 'dark' : 'light';
+  return systemTheme.matches ? 'dark' : 'light';
 };
 
 const syncLabel = (btn: HTMLButtonElement) => {
@@ -18,17 +18,10 @@ const syncLabel = (btn: HTMLButtonElement) => {
 };
 
 export function initTheme() {
-  // Enable colour transitions only after first paint to avoid a theme flash.
-  const ready = () => document.body.classList.add('theme-ready');
-  if (document.readyState === 'complete') {
-    ready();
-  } else {
-    window.addEventListener('load', ready, { once: true });
-  }
-
-  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
-    syncLabel(btn);
-  }
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const syncLabels = () => buttons.forEach(syncLabel);
+  syncLabels();
+  systemTheme.addEventListener('change', syncLabels);
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
@@ -41,6 +34,6 @@ export function initTheme() {
     } catch {
       /* storage unavailable */
     }
-    syncLabel(btn);
+    syncLabels();
   });
 }

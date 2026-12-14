@@ -13,6 +13,10 @@ const publicDir = path.join(root, 'public');
 
 const FONTS = [
   {
+    src: path.join(nodeModules, '@fontsource', 'instrument-serif', 'files', 'instrument-serif-latin-400-normal.woff2'),
+    dest: path.join(publicDir, 'fonts', 'instrument-serif-latin-400-normal.woff2'),
+  },
+  {
     src: path.join(nodeModules, '@fontsource-variable', 'manrope', 'files', 'manrope-latin-wght-normal.woff2'),
     dest: path.join(publicDir, 'fonts', 'manrope-latin-wght-normal.woff2'),
   },

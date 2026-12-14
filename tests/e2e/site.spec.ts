@@ -1,8 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const widths = [360, 390, 768, 1024, 1280, 1536];
-const pages = ['/', '/en/', '/cv/', '/en/cv/'];
+const widths = [320, 390, 768, 900, 1024, 1440, 1536];
+const pages = [
+  '/',
+  '/en/',
+  '/cv/',
+  '/en/cv/',
+  '/proyectos/lpic/',
+  '/proyectos/portfolio/',
+  '/en/projects/lpic/',
+  '/en/projects/portfolio/',
+];
 
 test.describe('responsive layout', () => {
   for (const width of widths) {
@@ -46,7 +55,7 @@ test.describe('responsive layout', () => {
 });
 
 test.describe('accessibility', () => {
-  const scanPages = ['/', '/en/', '/cv/', '/en/cv/'];
+  const scanPages = pages;
   for (const path of scanPages) {
     for (const width of [360, 768, 1440]) {
       for (const colorScheme of ['light', 'dark'] as const) {
@@ -76,9 +85,8 @@ test.describe('theme', () => {
 
     await page.locator('button[data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.waitForTimeout(300);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(10, 25, 49)');
+    expect(bg).toBe('rgb(21, 25, 19)');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -89,15 +97,14 @@ test.describe('theme', () => {
     await page.goto('/');
     // Sin elección guardada el tema sigue al SO, así que no hay `data-theme`.
     expect(await page.locator('html').getAttribute('data-theme')).toBeNull();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(10, 25, 49)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(21, 25, 19)');
 
     // Un solo clic debe pasar a claro (lo que ofrece el icono de sol), no quedarse igual.
     await page.locator('button[data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    // El color se transiciona (150ms), así que se espera a que se asiente.
     await expect
       .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-      .toBe('rgb(247, 249, 251)');
+      .toBe('rgb(244, 242, 233)');
   });
 });
 
@@ -106,11 +113,11 @@ test.describe('language switch', () => {
     await page.goto('/');
     await page.locator('a[hreflang="en"]').first().click();
     await page.waitForURL('**/en/');
-    await expect(page.locator('h1')).toContainText('Backend-oriented Full Stack Developer');
+    await expect(page.locator('.hero-role')).toContainText('Full Stack Developer');
 
     await page.locator('a[hreflang="es"]').first().click();
     await page.waitForURL('**/');
-    await expect(page.locator('h1')).toContainText('Desarrollador Full Stack');
+    await expect(page.locator('.hero-role')).toContainText('Desarrollador Full Stack');
   });
 });
 
@@ -154,6 +161,7 @@ test.describe('javascript disabled', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page: Page = await context.newPage();
     await page.goto('/');
+    await expect(page.locator('#proyectos')).toBeVisible();
     await expect(page.locator('#sobre-mi')).toBeVisible();
     await expect(page.locator('#experiencia')).toBeVisible();
     await expect(page.locator('#stack')).toBeVisible();

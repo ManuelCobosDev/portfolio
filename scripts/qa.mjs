@@ -228,7 +228,7 @@ for (const p of pages) {
     if (!$(el).attr('alt') && $(el).attr('alt') !== '') fail(`${p.url}: img missing alt.`);
     if (!$(el).attr('width') || !$(el).attr('height')) fail(`${p.url}: img missing width/height.`);
   });
-  $('svg[aria-hidden="true"]').each(() => { });
+  $('svg[aria-hidden="true"]').each(() => {});
 
   // 9. Landmarks
   if ($('main').length !== 1) fail(`${p.url}: expected exactly one <main>.`);
@@ -293,9 +293,17 @@ for (const p of pages) {
     }
   }
 
-  // 15. No proyectos/projects section.
-  if ($('#proyectos').length || $('#projects').length) {
-    fail(`${p.url}: unexpected "proyectos"/"projects" section rendered.`);
+  // 15. Both localized home pages have direct links to the two project cases.
+  if (isHome) {
+    const english = p.url.endsWith('/en/');
+    const section = english ? '#projects' : '#proyectos';
+    const prefix = english ? '/en/projects' : '/proyectos';
+    if ($(section).length !== 1) fail(`${p.url}: expected one projects section.`);
+    for (const slug of ['lpic', 'portfolio']) {
+      if (!$(section).find(`a[href="${prefix}/${slug}/"]`).length) {
+        fail(`${p.url}: missing link to project ${slug}.`);
+      }
+    }
   }
 }
 
@@ -336,7 +344,15 @@ if (!existsSync(sitemapIndex)) {
   if (missing.length) fail(`Sitemap missing URLs: ${missing.join(', ')}`);
   if (extra.length) fail(`Sitemap has extra URLs: ${extra.join(', ')}`);
   for (const e of urlEntries) {
-    if (!e.alternates.includes(e.url)) fail(`Sitemap entry ${e.url} missing xhtml:link alternates.`);
+    const page = byUrl.get(e.url);
+    const expected =
+      page
+        ?.$('link[rel="alternate"][hreflang="es-ES"], link[rel="alternate"][hreflang="en"]')
+        .map((_, el) => page.$(el).attr('href'))
+        .get() ?? [];
+    if (!expected.length || expected.some((url) => !e.alternates.includes(url))) {
+      fail(`Sitemap entry ${e.url} missing localized xhtml:link alternates.`);
+    }
   }
 }
 
@@ -382,6 +398,8 @@ for (const f of [
   'icon-192.png',
   'icon-512.png',
   'images/manuel-cobos-solis-profile-picture.png',
+  'images/manuel-cobos-solis-profile-480.webp',
+  'images/manuel-cobos-solis-profile-800.webp',
 ]) {
   if (!existsSync(join(dist, f))) fail(`missing static file: ${f}.`);
 }
@@ -508,8 +526,8 @@ const FACTS = [
   { id: 'name', es: 'Manuel Cobos Solís', en: 'Manuel Cobos Solís', scope: 'all', caseSensitive: true },
   {
     id: 'role',
-    es: 'Desarrollador Full Stack con orientación backend',
-    en: 'Backend-oriented Full Stack Developer',
+    es: 'Desarrollador Full Stack · Backend Java',
+    en: 'Full Stack Developer · Java Backend',
     scope: 'home',
   },
   { id: 'city', es: 'Cáceres, Extremadura, España', en: 'Cáceres, Extremadura, Spain', scope: 'home+cv' },
@@ -534,7 +552,7 @@ const FACTS = [
     en: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
     scope: 'home+cv',
   },
-  { id: 'status', es: 'Abierto a oportunidades', en: 'Open to opportunities', scope: 'home' },
+  { id: 'status', es: 'abierto a oportunidades', en: 'open to Full Stack', scope: 'home' },
 ];
 
 const NEGATIVE_FACTS = [
@@ -597,7 +615,11 @@ for (const needle of NEGATIVE_FACTS) {
   const target = cs ? needle : needle.toLowerCase();
   for (const file of scannedFiles) {
     const hay = readFileSync(file, 'utf-8');
-    if ((cs ? hay : hay.toLowerCase()).includes(target)) {
+    const found =
+      needle === 'Redis'
+        ? /(?<![\p{L}\p{N}_])redis(?![\p{L}\p{N}_])/iu.test(hay)
+        : (cs ? hay : hay.toLowerCase()).includes(target);
+    if (found) {
       fail(`negative fact "${needle}" found in ${relative(dist, file)}.`);
     }
   }

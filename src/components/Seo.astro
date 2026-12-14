@@ -3,6 +3,7 @@ import type { Lang } from '../i18n/utils';
 import type { Alternates } from '../lib/site';
 import { jsonLdScript } from '../lib/jsonld';
 import { profile } from '../data/profile';
+import type { PORTRAIT } from '../lib/portrait';
 
 export interface HeadProps {
   lang: Lang;
@@ -20,7 +21,7 @@ export interface HeadProps {
   articleModifiedTime?: string;
   articleTags?: string[];
   jsonLd?: unknown;
-  portraitPreloadUrl?: string;
+  portraitPreload?: Pick<typeof PORTRAIT, 'srcset' | 'sizes' | 'media'>;
 }
 
 interface Props extends HeadProps {}
@@ -41,7 +42,7 @@ const {
   articleModifiedTime,
   articleTags,
   jsonLd,
-  portraitPreloadUrl,
+  portraitPreload,
 } = Astro.props;
 
 const ogLocale = lang === 'es' ? 'es_ES' : 'en_GB';
@@ -104,8 +105,8 @@ const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:larg
 <meta name="twitter:image:alt" content={ogImageAlt} />
 <meta name="author" content="Manuel Cobos Solís" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F9FB" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A1931" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F2E9" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151913" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -117,7 +118,19 @@ const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:larg
 <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin-wght-normal.woff2" crossorigin />
 <link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono-latin-500-normal.woff2" crossorigin />
-{portraitPreloadUrl && <link rel="preload" as="image" href={portraitPreloadUrl} fetchpriority="high" />}
+{
+  portraitPreload && (
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      media={portraitPreload.media}
+      imagesrcset={portraitPreload.srcset}
+      imagesizes={portraitPreload.sizes}
+      fetchpriority="high"
+    />
+  )
+}
 {
   import.meta.env.PUBLIC_GSC_VERIFICATION && (
     <meta name="google-site-verification" content={import.meta.env.PUBLIC_GSC_VERIFICATION} />
