@@ -4,46 +4,39 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const pages = ['/', '/en/', '/cv/', '/en/cv/'];
+const pages = [
+  '/',
+  '/en/',
+  '/cv/',
+  '/en/cv/',
+  '/proyectos/lpic/',
+  '/proyectos/portfolio/',
+  '/en/projects/lpic/',
+  '/en/projects/portfolio/',
+];
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
 test.describe('design tokens and structure', () => {
-  test('colour tokens match the design tokens in both themes', async ({ page }) => {
-    const read = (name: string) =>
-      page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+  test('editorial palette resolves in both themes', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    expect((await read('--bg')).toLowerCase()).toBe('#f7f9fb');
-    expect((await read('--ink')).toLowerCase()).toBe('#0a1931');
-    expect((await read('--accent')).toLowerCase()).toBe('#08795e');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 242, 233)');
+    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('background-color', 'rgb(218, 248, 121)');
     await page.emulateMedia({ colorScheme: 'dark' });
-    expect((await read('--bg')).toLowerCase()).toBe('#0a1931');
-    expect((await read('--ink')).toLowerCase()).toBe('#f7f9fb');
-    expect((await read('--accent')).toLowerCase()).toBe('#1de9b1');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(21, 25, 19)');
+    await expect(page.locator('body')).toHaveCSS('color', 'rgb(244, 242, 233)');
   });
 
-  test('font sizes follow the type scale at 1440px', async ({ page }) => {
+  test('title, section and copy use the editorial hierarchy', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await settle(page);
-    const sizeOf = (sel: string) =>
-      page
-        .locator(sel)
-        .first()
-        .evaluate((el) => getComputedStyle(el).fontSize);
-    expect(await sizeOf('nav[aria-label] a')).toBe('14px');
-    expect(await sizeOf('.mono-label')).toBe('13px');
-    expect(await sizeOf('#sobre-mi .reveal p')).toBe('17px');
-    expect(await sizeOf('main h1')).toBe('72px');
-    expect(await sizeOf('section#sobre-mi h2')).toBe('40px');
-    const fam = await page
-      .locator('.mono-label')
-      .first()
-      .evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(fam).toContain('JetBrains Mono');
+    await expect(page.locator('main h1')).toHaveCSS('font-size', '100px');
+    await expect(page.locator('#proyectos h2')).toHaveCSS('font-family', /Instrument Serif/);
+    await expect(page.locator('#sobre-mi p').first()).toHaveCSS('font-size', '17px');
   });
 
   test('fonts actually load', async ({ page }) => {
@@ -62,41 +55,15 @@ test.describe('design tokens and structure', () => {
     const box = await header.boundingBox();
     expect(Math.round(box!.height)).toBe(64);
     expect(await header.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(247, 249, 251)');
+    expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(244, 242, 233)');
   });
 
-  test('container is 1152px and centred at 1920px', async ({ page }) => {
+  test('container is 1200px and centred at 1920px', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
     await page.goto('/');
     const box = await page.locator('.shell').first().boundingBox();
-    expect(Math.round(box!.width)).toBe(1152);
-    expect(Math.round(box!.x)).toBe(Math.round((1920 - 1152) / 2));
-  });
-
-  test('ficha has the seven rows in order', async ({ page }) => {
-    await page.goto('/');
-    const labels = await page.locator('section[aria-labelledby="ficha-title"] dt').allInnerTexts();
-    expect(labels).toEqual(['Rol', 'Empresa', 'Ubicación', 'Modalidad', 'Experiencia', 'Stack principal', 'Idiomas']);
-  });
-
-  test('hero order on mobile is status, h1, lead, buttons, links, ficha', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
-    await page.goto('/');
-    const order = await page.evaluate(() => {
-      const pick = (sel: string) => {
-        const el = document.querySelector(sel);
-        return el ? el.getBoundingClientRect().top : -1;
-      };
-      return {
-        status: pick('main section:first-child p:first-child'),
-        h1: pick('main h1'),
-        lead: pick('main h1 + p, main section:first-child h1 ~ p'),
-        ficha: pick('section[aria-labelledby="ficha-title"]'),
-      };
-    });
-    expect(order.status).toBeLessThan(order.h1);
-    expect(order.h1).toBeLessThan(order.lead);
-    expect(order.lead).toBeLessThan(order.ficha);
+    expect(Math.round(box!.width)).toBe(1200);
+    expect(Math.round(box!.x)).toBe(Math.round((1920 - 1200) / 2));
   });
 
   test('no forbidden styling in computed styles', async ({ page }) => {
@@ -110,12 +77,6 @@ test.describe('design tokens and structure', () => {
           issues.push(`gradient: ${el.className}`);
         if (s.backdropFilter && s.backdropFilter !== 'none') issues.push(`backdrop-filter: ${el.className}`);
         if (s.filter && s.filter.includes('blur')) issues.push(`blur: ${el.className}`);
-        if (s.textTransform === 'uppercase') issues.push(`uppercase: ${el.className}`);
-        if (s.boxShadow && s.boxShadow !== 'none') issues.push(`box-shadow: ${el.className}`);
-        const ls = parseFloat(s.letterSpacing);
-        const fs = parseFloat(s.fontSize);
-        if (!Number.isNaN(ls) && !Number.isNaN(fs) && fs > 0 && ls / fs > 0.02)
-          issues.push(`letter-spacing: ${el.className}`);
       }
       return [...new Set(issues)];
     });
@@ -128,7 +89,6 @@ test.describe('design tokens and structure', () => {
     expect(css).not.toContain('gradient(');
     expect(css).not.toContain('backdrop-filter');
     expect(css).not.toContain('filter: blur');
-    expect(css).not.toContain('text-transform: uppercase');
   });
 });
 
@@ -247,8 +207,8 @@ test.describe('motion', () => {
       };
       return {
         h1: grab('main h1'),
-        lead: grab('main h1 + p'),
-        img: grab('section[aria-labelledby="ficha-title"] img'),
+        lead: grab('.hero-summary'),
+        img: grab('.hero-portrait img'),
       };
     });
     expect(names.h1).toBe('none');
@@ -256,22 +216,9 @@ test.describe('motion', () => {
     expect(names.img).toBe('none');
   });
 
-  test('ficha rows use the rise animation', async ({ page }) => {
-    await page.goto('/');
-    const name = await page
-      .locator('section[aria-labelledby="ficha-title"] dd')
-      .first()
-      .evaluate((el) => {
-        const row = el.closest('div')!;
-        return getComputedStyle(row).animationName;
-      });
-    expect(name).toBe('rise');
-  });
-
-  test('view transition rule exists with 180ms', async () => {
-    const html = readFileSync(path.join(root, 'dist', 'index.html'), 'utf-8');
-    const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/g) ?? []).join('');
-    expect(css).toContain('@view-transition');
-    expect(/180ms|\.18s/.test(css)).toBe(true);
+  test('actions are readable during the first paint', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hero-actions .button--secondary')).toHaveCSS('opacity', '1');
   });
 });

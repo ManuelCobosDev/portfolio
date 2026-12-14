@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const pages = ['/', '/en/', '/cv/', '/en/cv/'];
-const widths = [360, 390, 768];
+const widths = [320, 390, 768];
 
 test.describe('mobile pass', () => {
   for (const width of widths) {
@@ -74,24 +74,19 @@ test.describe('mobile pass', () => {
     await expect(menu).not.toHaveAttribute('open', '');
   });
 
-  test('hero order on mobile is title, summary, buttons, ficha', async ({ page }) => {
+  test('mobile hero leads straight to projects without downloading the portrait', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
-    await page.goto('/');
-    const order = await page.evaluate(() => {
-      const pick = (selector: string) => {
-        const el = document.querySelector(selector);
-        return el ? el.getBoundingClientRect().top : -1;
-      };
-      return {
-        title: pick('main h1'),
-        summary: pick('main > section:first-child > div > div:first-child > p:nth-of-type(2)'),
-        buttons: pick('main > section:first-child > div > div:first-child > div'),
-        ficha: pick('section[aria-labelledby="ficha-title"]'),
-      };
+    const portraitRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/images/manuel-cobos-solis-profile-')) portraitRequests.push(request.url());
     });
-    expect(order.title).toBeLessThan(order.summary);
-    expect(order.summary).toBeLessThan(order.buttons);
-    expect(order.buttons).toBeLessThan(order.ficha);
+    await page.goto('/');
+    await expect(page.locator('.hero-portrait')).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Proyectos seleccionados' })).toBeInViewport();
+    await page.getByRole('link', { name: 'Ver proyectos', exact: true }).click();
+    await expect(page).toHaveURL(/#proyectos$/);
+    await expect(page.getByRole('link', { name: 'Ver caso LPIC-1' })).toBeInViewport();
+    expect(portraitRequests).toEqual([]);
   });
 
   test('stack grid is two columns and dates precede their content', async ({ page }) => {
@@ -114,20 +109,15 @@ test.describe('mobile pass', () => {
     expect(result.education).toBe(true);
   });
 
-  test('CV toolbar stacks two full-width controls on mobile', async ({ page }) => {
+  test('CV identity precedes the PDF actions on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto('/cv/');
-    const result = await page.evaluate(() => {
-      const toolbar = document.querySelector('.cv-doc > .no-print') as HTMLElement;
-      const controls = Array.from(toolbar.children) as HTMLElement[];
-      return {
-        direction: getComputedStyle(toolbar).flexDirection,
-        container: Math.round(toolbar.getBoundingClientRect().width),
-        widths: controls.map((control) => Math.round(control.getBoundingClientRect().width)),
-      };
-    });
-    expect(result.direction).toBe('column');
-    expect(result.widths.length).toBe(2);
-    for (const width of result.widths) expect(Math.abs(width - result.container)).toBeLessThanOrEqual(2);
+    const heading = await page.locator('main h1').boundingBox();
+    const download = await page.locator('main a[download]').boundingBox();
+    const print = await page.locator('[data-print-pdf]').boundingBox();
+    expect(heading!.y).toBeLessThan(download!.y);
+    expect(download!.y).toBeLessThan(print!.y);
+    expect(download!.height).toBeGreaterThanOrEqual(44);
+    expect(print!.height).toBeGreaterThanOrEqual(44);
   });
 });
