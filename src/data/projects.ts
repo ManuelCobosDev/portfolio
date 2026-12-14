@@ -2,7 +2,7 @@ import type { L, Lang } from '../i18n/utils';
 import { SITE } from '../lib/site';
 
 export interface ProjectImage {
-  file: string;
+  file: L<string>;
   width: number;
   height: number;
   alt: L<string>;
@@ -58,7 +58,7 @@ export const projects = [
     evidence: 'https://github.com/ManuelCobosDev/lpic-1-study-guide/blob/main/src/app/core/services/exam.service.ts',
     websiteFirst: true,
     image: {
-      file: 'lpic',
+      file: { es: 'lpic-v2', en: 'lpic-v2' },
       width: 1440,
       height: 630,
       alt: {
@@ -68,7 +68,7 @@ export const projects = [
       caption: { es: 'Portada de LPIC-1 Study Guide.', en: 'LPIC-1 Study Guide homepage.' },
     },
     detailImage: {
-      file: 'lpic-labs',
+      file: { es: 'lpic-labs-v2', en: 'lpic-labs-v2' },
       width: 1440,
       height: 900,
       alt: {
@@ -105,18 +105,18 @@ export const projects = [
     stack: ['Astro', 'Tailwind CSS', 'TypeScript', 'Playwright'],
     website: SITE,
     repository: 'https://github.com/ManuelCobosDev/portfolio',
-    evidence: 'https://github.com/ManuelCobosDev/portfolio/tree/development/tests/e2e',
+    evidence: 'https://github.com/ManuelCobosDev/portfolio/tree/main/tests/e2e',
     image: {
-      file: 'portfolio',
+      file: { es: 'portfolio-v21-es', en: 'portfolio-v21-en' },
       width: 1440,
-      height: 900,
+      height: 630,
       alt: {
-        es: 'Portada anterior de manuelcobos.dev con el perfil profesional y el retrato de Manuel.',
-        en: 'Previous manuelcobos.dev homepage showing Manuel’s professional profile and portrait.',
+        es: 'Portada de manuelcobos.dev con el perfil profesional, el retrato y el acceso a proyectos.',
+        en: 'manuelcobos.dev homepage showing Manuel’s professional profile, portrait and projects link.',
       },
       caption: {
-        es: 'Portada publicada en la versión anterior al rediseño.',
-        en: 'Published homepage before the redesign.',
+        es: 'Portada publicada de manuelcobos.dev en español.',
+        en: 'Published English homepage of manuelcobos.dev.',
       },
     },
   },

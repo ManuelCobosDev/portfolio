@@ -19,9 +19,22 @@ const syncLabel = (btn: HTMLButtonElement) => {
 
 export function initTheme() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
-  const syncLabels = () => buttons.forEach(syncLabel);
-  syncLabels();
-  systemTheme.addEventListener('change', syncLabels);
+  const browserColors = document.querySelectorAll<HTMLMetaElement>('[data-theme-color]');
+  const darkSources = document.querySelectorAll<HTMLSourceElement>('[data-project-dark]');
+  const syncTheme = () => {
+    buttons.forEach(syncLabel);
+    const explicit = document.documentElement.dataset.theme;
+    const mediaFor = (theme: string) =>
+      explicit ? (explicit === theme ? 'all' : 'not all') : `(prefers-color-scheme: ${theme})`;
+    darkSources.forEach((source) => {
+      source.media = mediaFor('dark');
+    });
+    browserColors.forEach((meta) => {
+      meta.media = mediaFor(meta.dataset.themeColor ?? 'light');
+    });
+  };
+  syncTheme();
+  systemTheme.addEventListener('change', syncTheme);
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
@@ -34,6 +47,6 @@ export function initTheme() {
     } catch {
       /* storage unavailable */
     }
-    syncLabels();
+    syncTheme();
   });
 }

@@ -27,14 +27,14 @@ test('a recruiter can reach the LPIC-1 case, demo and source at 390px', async ({
   await expect(page).toHaveURL(/\/en\/#projects$/);
 });
 
-test('the portfolio case shows the audited view and links to the repository', async ({ page }) => {
+test('the portfolio case shows the current published view and links to the repository', async ({ page }) => {
   await page.goto('/en/projects/portfolio/');
   await expect(page.getByRole('heading', { name: 'This portfolio', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: /View repository/ })).toHaveAttribute(
     'href',
     'https://github.com/ManuelCobosDev/portfolio',
   );
-  await expect(page.getByRole('img', { name: /Previous manuelcobos.dev homepage/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /manuelcobos.dev homepage/ })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://manuelcobos.dev/en/projects/portfolio/',
@@ -51,4 +51,29 @@ test('the 404 recovery page offers both language paths', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('link', { name: 'English homepage' }).click();
   await expect(page).toHaveURL(/\/en\/$/);
+});
+
+test('project captures follow the selected theme and the page language', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/en/projects/portfolio/');
+  const capture = page.getByRole('img', { name: /manuelcobos.dev homepage/ });
+  const selected = () => capture.evaluate((image: HTMLImageElement) => image.currentSrc);
+  await expect.poll(selected).toMatch(/portfolio-v21-en-dark(?:-720)?\.webp$/);
+  await page.locator('[data-theme-toggle]').click();
+  await expect.poll(selected).toMatch(/portfolio-v21-en(?:-720)?\.webp$/);
+  await page.reload();
+  await expect.poll(selected).toMatch(/portfolio-v21-en(?:-720)?\.webp$/);
+  await page.locator('header a[hreflang="es"]').click();
+  await expect(page).toHaveURL(/\/proyectos\/portfolio\/$/);
+  await expect
+    .poll(() => page.locator('.case-figure img').evaluate((image: HTMLImageElement) => image.currentSrc))
+    .toMatch(/portfolio-v21-es(?:-720)?\.webp$/);
+});
+
+test('project navigation scrolls to contact on the current case', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/proyectos/lpic/');
+  await page.locator('header nav:visible').getByRole('link', { name: 'Contacto' }).click();
+  await expect(page).toHaveURL(/\/proyectos\/lpic\/#contacto$/);
+  await expect(page.getByRole('heading', { name: 'Hablemos' })).toBeInViewport();
 });

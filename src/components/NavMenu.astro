@@ -18,7 +18,7 @@ const { lang, entries, homeHref, cvHref, cvCurrent, workCurrent, mobile = false 
 const cvLabel = pick(ui['nav.cv'], lang);
 const links = entries.map((entry) => ({
   ...entry,
-  href: `${homeHref}#${entry.id}`,
+  href: `${entry.key === 'contact' && (cvCurrent || workCurrent) ? '' : homeHref}#${entry.id}`,
 }));
 const contactIndex = links.findIndex(({ key }) => key === 'contact');
 links.splice(contactIndex < 0 ? links.length : contactIndex, 0, {
