@@ -42,18 +42,22 @@ const copy = {
 
   function loadTagManager() {
     if (document.querySelector('[data-google-tag-manager]')) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag() {
-      window.dataLayer.push(arguments);
+    const analyticsWindow = window as Window & {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
     };
-    window.gtag('consent', 'default', {
+    analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+    analyticsWindow.gtag = function gtag(...args: unknown[]) {
+      analyticsWindow.dataLayer?.push(args);
+    };
+    analyticsWindow.gtag('consent', 'default', {
       analytics_storage: 'denied',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     });
-    window.gtag('consent', 'update', { analytics_storage: 'granted' });
-    window.gtag('js', new Date());
+    analyticsWindow.gtag('consent', 'update', { analytics_storage: 'granted' });
+    analyticsWindow.gtag('js', new Date());
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M832GBFC';
