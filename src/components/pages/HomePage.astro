@@ -107,6 +107,38 @@ const ids = {
     cursor: pointer;
     color: var(--accent-ink);
     font-weight: 700;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .home-stack summary::-webkit-details-marker {
+    display: none;
+  }
+  .home-stack summary::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-0.15rem);
+    transition: transform 160ms ease-out;
+  }
+  .home-stack details[open] summary::after {
+    transform: rotate(225deg) translateY(-0.15rem);
+  }
+  .home-stack summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-stack summary::after {
+      transition: none;
+    }
   }
 
   @media (min-width: 56rem) {

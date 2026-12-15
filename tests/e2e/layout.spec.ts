@@ -13,6 +13,9 @@ test.describe('hero and navigation', () => {
       expect(await portrait.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(
         /profile-(480|800)\.webp$/,
       );
+      expect(
+        await portrait.evaluate((image: HTMLImageElement) => image.naturalWidth / image.naturalHeight),
+      ).toBeCloseTo(0.75, 2);
     });
   }
 
@@ -32,62 +35,42 @@ test.describe('hero and navigation', () => {
 });
 
 test.describe('stack strip', () => {
-  test('icons render and cells tile with single-line borders', async ({ page }) => {
+  test('icons render in equal desktop tiles with deliberate gaps', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const result = await page.evaluate(() => {
       const strip = document.querySelector('[data-stack-strip]') as HTMLElement;
       const cells = Array.from(strip.children) as HTMLElement[];
-      const container = getComputedStyle(strip);
       const issues: string[] = [];
       for (const cell of cells) {
         const style = getComputedStyle(cell);
-        if (parseFloat(style.borderRightWidth) < 1) issues.push('cell without right border');
-        if (parseFloat(style.borderBottomWidth) < 1) issues.push('cell without bottom border');
-        if (parseFloat(style.borderTopWidth) > 0) issues.push('cell with doubled top border');
-        if (parseFloat(style.borderLeftWidth) > 0) issues.push('cell with doubled left border');
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          if (parseFloat(style[`border${side}Width` as keyof CSSStyleDeclaration] as string) < 1)
+            issues.push(`cell without ${side.toLowerCase()} border`);
+        }
       }
+      const rects = cells.map((cell) => cell.getBoundingClientRect());
       const icons = Array.from(strip.querySelectorAll('svg')).map((svg) => svg.getBoundingClientRect());
       return {
         cells: cells.length,
         icons: icons.length,
         empty: icons.filter((rect) => rect.width < 1 || rect.height < 1).length,
         issues: [...new Set(issues)],
-        containerTop: container.borderTopWidth,
-        containerLeft: container.borderLeftWidth,
+        columns: getComputedStyle(strip).gridTemplateColumns.split(' ').length,
+        widths: rects.map((rect) => Math.round(rect.width)),
+        heights: rects.map((rect) => Math.round(rect.height)),
+        gap: parseFloat(getComputedStyle(strip).columnGap),
       };
     });
     expect(result.cells).toBe(10);
     expect(result.icons).toBe(10);
     expect(result.empty).toBe(0);
     expect(result.issues).toEqual([]);
-    expect(result.containerTop).toBe('1px');
-    expect(result.containerLeft).toBe('1px');
+    expect(result.columns).toBe(5);
+    expect(new Set(result.widths).size).toBe(1);
+    expect(new Set(result.heights).size).toBe(1);
+    expect(result.gap).toBeGreaterThan(0);
   });
-
-  for (const columns of [2, 3, 4]) {
-    test(`cells stay adjacent with ${columns} columns`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto('/');
-      const issues = await page.evaluate((cols) => {
-        const strip = document.querySelector('[data-stack-strip]') as HTMLElement;
-        strip.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-        const cells = Array.from(strip.children) as HTMLElement[];
-        const rects = cells.map((cell) => cell.getBoundingClientRect());
-        const found: string[] = [];
-        for (let i = 0; i < rects.length; i += 1) {
-          const row = Math.floor(i / cols);
-          const column = i % cols;
-          if (column > 0 && Math.abs(rects[i].left - rects[i - 1].right) > 1) found.push('horizontal gap');
-          if (row > 0 && Math.abs(rects[i].top - rects[i - cols].bottom) > 1) found.push('vertical gap');
-          if (rects[i].width < 1 || rects[i].height < 1) found.push('empty cell');
-        }
-        strip.style.gridTemplateColumns = '';
-        return [...new Set(found)];
-      }, columns);
-      expect(issues).toEqual([]);
-    });
-  }
 
   test('strip borders stay visible in both themes', async ({ page }) => {
     for (const scheme of ['light', 'dark'] as const) {
@@ -98,6 +81,29 @@ test.describe('stack strip', () => {
       );
       for (const color of colors) expect(color).not.toBe('rgba(0, 0, 0, 0)');
     }
+  });
+
+  test('fine pointer hover reveals distinct brand colors and resets afterward', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const java = page.locator('[data-stack-strip] .stack-tile').filter({ hasText: 'Java' });
+    const spring = page.locator('[data-stack-strip] .stack-tile').filter({ hasText: 'Spring Boot' });
+    const javaIcon = java.locator('svg');
+    const springIcon = spring.locator('svg');
+    const javaDefault = await javaIcon.evaluate((icon) => getComputedStyle(icon).color);
+    const springDefault = await springIcon.evaluate((icon) => getComputedStyle(icon).color);
+    await java.hover();
+    await expect(javaIcon).toHaveCSS('color', 'rgb(231, 111, 0)');
+    const javaHover = await javaIcon.evaluate((icon) => getComputedStyle(icon).color);
+    await spring.hover();
+    await expect(springIcon).toHaveCSS('color', 'rgb(109, 179, 63)');
+    const springHover = await springIcon.evaluate((icon) => getComputedStyle(icon).color);
+    expect(javaHover).not.toBe(javaDefault);
+    expect(springHover).not.toBe(springDefault);
+    expect(javaHover).not.toBe(springHover);
+    await page.mouse.move(2, 2);
+    await expect.poll(() => javaIcon.evaluate((icon) => getComputedStyle(icon).color)).toBe(javaDefault);
   });
 });
 

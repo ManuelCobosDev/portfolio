@@ -3,19 +3,20 @@ import type { L } from '../i18n/utils';
 export interface CoreTech {
   icon: string;
   label: string;
+  color: string;
 }
 
 export const coreTech: CoreTech[] = [
-  { icon: 'devicon-plain:java', label: 'Java' },
-  { icon: 'simple-icons:springboot', label: 'Spring Boot' },
-  { icon: 'simple-icons:apachekafka', label: 'Kafka' },
-  { icon: 'simple-icons:rabbitmq', label: 'RabbitMQ' },
-  { icon: 'simple-icons:angular', label: 'Angular' },
-  { icon: 'simple-icons:typescript', label: 'TypeScript' },
-  { icon: 'simple-icons:postgresql', label: 'PostgreSQL' },
-  { icon: 'simple-icons:docker', label: 'Docker' },
-  { icon: 'simple-icons:kubernetes', label: 'Kubernetes' },
-  { icon: 'simple-icons:githubactions', label: 'GitHub Actions' },
+  { icon: 'devicon-plain:java', label: 'Java', color: '#e76f00' },
+  { icon: 'simple-icons:springboot', label: 'Spring Boot', color: '#6db33f' },
+  { icon: 'simple-icons:apachekafka', label: 'Kafka', color: 'light-dark(#30343b, #f1f1f1)' },
+  { icon: 'simple-icons:rabbitmq', label: 'RabbitMQ', color: '#ff6600' },
+  { icon: 'simple-icons:angular', label: 'Angular', color: 'light-dark(#dd0031, #ff4968)' },
+  { icon: 'simple-icons:typescript', label: 'TypeScript', color: '#3178c6' },
+  { icon: 'simple-icons:postgresql', label: 'PostgreSQL', color: 'light-dark(#336791, #78a9d1)' },
+  { icon: 'simple-icons:docker', label: 'Docker', color: '#2496ed' },
+  { icon: 'simple-icons:kubernetes', label: 'Kubernetes', color: '#326ce5' },
+  { icon: 'simple-icons:githubactions', label: 'GitHub Actions', color: '#2088ff' },
 ];
 
 export interface StackGroup {

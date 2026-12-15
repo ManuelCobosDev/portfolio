@@ -20,7 +20,7 @@ async function getMonogramDataUri(): Promise<string> {
   if (!monogramDataUri) {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="282" height="160" viewBox="0 0 141 80">' +
-      '<g fill="#DAF879">' +
+      '<g fill="#C2C6FF">' +
       '<path d="M0 80V0H24L32 8L40 0H64V80H48V16L32 32L16 16V80Z"/>' +
       '<path d="M140.284 11.716A40 40 0 1 0 140.284 68.284L128.971 56.971A24 24 0 1 1 128.971 23.029Z"/>' +
       '</g></svg>';
@@ -61,7 +61,7 @@ export const GET: APIRoute = async ({ params }) => {
         justifyContent: 'space-between',
         width: 1200,
         height: 630,
-        background: '#20291E',
+        background: '#212439',
         padding: '80px',
       },
       children: [
@@ -87,7 +87,7 @@ export const GET: APIRoute = async ({ params }) => {
                       type: 'div',
                       props: {
                         children: 'FULL STACK DEVELOPER',
-                        style: { fontSize: 15, fontWeight: 500, color: '#DAF879', letterSpacing: '0.22em' },
+                        style: { fontSize: 15, fontWeight: 500, color: '#C2C6FF', letterSpacing: '0.22em' },
                       },
                     },
                   ],

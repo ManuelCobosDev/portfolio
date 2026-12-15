@@ -86,7 +86,7 @@ test.describe('theme', () => {
     await page.locator('button[data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(21, 25, 19)');
+    expect(bg).toBe('rgb(21, 23, 34)');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -97,7 +97,7 @@ test.describe('theme', () => {
     await page.goto('/');
     // Sin elección guardada el tema sigue al SO, así que no hay `data-theme`.
     expect(await page.locator('html').getAttribute('data-theme')).toBeNull();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(21, 25, 19)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(21, 23, 34)');
 
     // Un solo clic debe pasar a claro (lo que ofrece el icono de sol), no quedarse igual.
     await page.locator('button[data-theme-toggle]').click();
