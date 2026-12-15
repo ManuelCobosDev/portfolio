@@ -66,14 +66,25 @@ const copy = {
   }
 
   function saveConsent(value: 'granted' | 'denied') {
-    localStorage.setItem(key, value);
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Keep the choice for this page session when browser storage is blocked.
+    }
     panel?.classList.add('hidden');
     if (value === 'granted') loadTagManager();
   }
 
-  if (localStorage.getItem(key) === 'granted') {
+  let consent: string | null = null;
+  try {
+    consent = localStorage.getItem(key);
+  } catch {
+    // Ask again on the next visit when browser storage is unavailable.
+  }
+
+  if (consent === 'granted') {
     loadTagManager();
-  } else if (localStorage.getItem(key) !== 'denied') {
+  } else if (consent !== 'denied') {
     panel?.classList.remove('hidden');
   }
 
