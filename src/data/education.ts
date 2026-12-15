@@ -44,22 +44,18 @@ export const certifications: CertificationItem[] = [
     issuer: { es: 'Cambridge University Press & Assessment', en: 'Cambridge University Press & Assessment' },
   },
   {
-    title: { es: 'Certificación B2 en Inglés', en: 'English B2 Certificate' },
+    title: { es: 'Certificado goFLUENT B2.1 (2026)', en: 'goFLUENT B2.1 Certificate (2026)' },
     issuer: { es: 'goFLUENT', en: 'goFLUENT' },
   },
   {
-    title: { es: 'Escuela Desarrollo Java', en: 'Java Development School' },
+    title: {
+      es: 'Formación complementaria: Escuela de Desarrollo Java (160 h)',
+      en: 'Supplementary training: Java Development School (160 hours)',
+    },
     issuer: { es: 'Sinensia IT Solutions', en: 'Sinensia IT Solutions' },
   },
   {
-    title: { es: 'LPIC 1', en: 'LPIC 1' },
+    title: { es: 'LPIC-1 (2023)', en: 'LPIC-1 (2023)' },
     issuer: { es: 'Linux Professional Institute (LPI)', en: 'Linux Professional Institute (LPI)' },
-  },
-  {
-    title: {
-      es: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
-      en: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
-    },
-    issuer: { es: 'Salesforce', en: 'Salesforce' },
   },
 ];

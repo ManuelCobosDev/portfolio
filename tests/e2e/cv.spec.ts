@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const name = 'Manuel-Cobos-Solis-CV.pdf';
-const pdfPath = '/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf';
+const pdfPath = '/cv/Manuel-Cobos-Solis-CV-6568343a.pdf';
 
 test.describe('CV PDF', () => {
   for (const route of ['/cv/', '/en/cv/']) {

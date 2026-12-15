@@ -6,9 +6,9 @@ import { PORTRAIT } from '../lib/portrait';
 
 const lang = 'es';
 const canonical = 'https://manuelcobos.dev/';
-const title = 'Manuel Cobos Solís | Desarrollador Full Stack Java y Angular';
+const title = 'Manuel Cobos Solís | Backend Java y Full Stack con Angular';
 const description =
-  'Manuel Cobos Solís, desarrollador Full Stack con orientación backend: Java, Spring Boot, Kafka y Angular. Sector bancario. Cáceres, España. Remoto.';
+  'Desarrollador Backend Java y Full Stack con Spring Boot y Angular. Experiencia en software bancario. Trabajo en remoto desde Cáceres, España.';
 ---
 
 <BaseLayout
@@ -22,7 +22,7 @@ const description =
   ogDescription={description}
   ogImage="https://manuelcobos.dev/og/home-es.png"
   ogImageAlt="Manuel Cobos Solís – Desarrollador Full Stack"
-  jsonLd={homeGraph(lang, canonical)}
+  jsonLd={homeGraph(lang, canonical, title)}
   portraitPreload={PORTRAIT}
 >
   <HomePage lang={lang} />

@@ -1,33 +1,36 @@
 import type { APIRoute } from 'astro';
-import { CV_PDF_PATH } from '../lib/site';
+import { profile } from '../data/profile';
+import { projects, projectPath } from '../data/projects';
+import { pick } from '../i18n/utils';
+import { CV_PDF_PATH, SITE } from '../lib/site';
 
 export const GET: APIRoute = async () => {
   const pages = [
-    '- [Inicio](https://manuelcobos.dev/): presentación, proyectos, experiencia, stack, formación y contacto',
-    '- [CV](https://manuelcobos.dev/cv/): currículum imprimible',
-    `- [CV (PDF)](https://manuelcobos.dev${CV_PDF_PATH})`,
-    '- [English home](https://manuelcobos.dev/en/)',
-    '- [English résumé](https://manuelcobos.dev/en/cv/)',
-    '- [Aula Linux LPIC-1](https://manuelcobos.dev/proyectos/lpic/)',
-    '- [Este portfolio](https://manuelcobos.dev/proyectos/portfolio/)',
-    '- [LPIC-1 Linux Classroom](https://manuelcobos.dev/en/projects/lpic/)',
-    '- [This portfolio](https://manuelcobos.dev/en/projects/portfolio/)',
-    `- [Résumé (PDF)](https://manuelcobos.dev${CV_PDF_PATH})`,
+    `- [Inicio](${SITE}/): presentación, proyectos, experiencia, stack, formación y contacto`,
+    `- [CV](${SITE}/cv/): currículum imprimible`,
+    `- [CV en PDF (español)](${SITE}${CV_PDF_PATH})`,
+    `- [English home](${SITE}/en/)`,
+    `- [English résumé](${SITE}/en/cv/)`,
+    ...projects.flatMap((project) => [
+      `- [${pick(project.name, 'es')}](${SITE}${projectPath('es', project.slug)})`,
+      `- [${pick(project.name, 'en')}](${SITE}${projectPath('en', project.slug)})`,
+    ]),
   ];
 
-  const text = `# Manuel Cobos Solís
+  const text = `# ${profile.name}
 
-> Desarrollador Full Stack con orientación backend (Java, Spring Boot, Kafka) y Angular, en el sector bancario. Cáceres, Extremadura, España. Trabaja en remoto. / Backend-oriented Full Stack Developer (Java, Spring Boot, Kafka) and Angular, in the banking sector. Based in Cáceres, Spain. Works remotely.
+> ${pick(profile.role, 'es')}. ${pick(profile.location, 'es')}. ${pick(profile.workMode, 'es')} / ${pick(profile.role, 'en')}. ${pick(profile.location, 'en')}. ${pick(profile.workMode, 'en')}.
 
 ## Datos / Facts
 
-- Nombre / Name: Manuel Cobos Solís
-- Rol / Role: Desarrollador Full Stack / Full Stack Developer
-- Empresa actual / Current company: Viewnext (cliente / client: Banco Santander)
-- Ubicación / Location: Cáceres, Extremadura, España / Spain
-- Modalidad / Work mode: Remoto desde España / Remote from Spain
-- Idiomas / Languages: español (nativo), inglés (B1 · B2) / Spanish (native), English (B1 · B2)
-- Correo / Email: manuel.cobos.dev@gmail.com
+- Nombre / Name: ${profile.name}
+- Rol / Role: ${pick(profile.roleShort, 'es')} / ${pick(profile.roleShort, 'en')}
+- Empresa actual / Current company: ${profile.employer} (cliente / client: ${profile.client})
+- Ubicación / Location: ${pick(profile.location, 'es')} / ${pick(profile.location, 'en')}
+- Modalidad / Work mode: ${pick(profile.workMode, 'es')} / ${pick(profile.workMode, 'en')}
+- Idiomas / Languages: ${pick(profile.languages, 'es')} / ${pick(profile.languages, 'en')}
+- Stack principal / Core stack: ${pick(profile.mainStack, 'es')}
+- Correo / Email: ${profile.email}
 
 ## Páginas / Pages
 
@@ -35,9 +38,9 @@ ${pages.join('\n')}
 
 ## Perfiles / Profiles
 
-- [LinkedIn](https://www.linkedin.com/in/manuelcobos/)
-- [GitHub](https://github.com/ManuelCobosDev)
-- [ORCID](https://orcid.org/0009-0000-5426-8924)
+- [LinkedIn](${profile.linkedin})
+- [GitHub](${profile.github})
+- [ORCID](${profile.orcid})
 `;
 
   return new Response(text, {

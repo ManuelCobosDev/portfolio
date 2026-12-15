@@ -4,7 +4,6 @@ import { pick } from '../../i18n/utils';
 import { profile } from '../../data/profile';
 import { degrees, certifications } from '../../data/education';
 import { stackGroups } from '../../data/stack';
-import { fullYearsSince } from '../../lib/years';
 import { CV_PDF_PATH, CV_PDF_NAME } from '../../lib/site';
 import Experience from '../Experience.astro';
 import Contact from '../Contact.astro';
@@ -14,12 +13,11 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const years = fullYearsSince(profile.experienceStart);
 const pdfHref = CV_PDF_PATH;
 
 const profileText = {
-  es: `Desarrollador Full Stack con orientación backend y más de ${years} años de experiencia en el sector bancario. Java 17 y 21, Spring Boot, microservicios y mensajería con Kafka y RabbitMQ en el servidor; Angular y TypeScript en el cliente.`,
-  en: `Backend-oriented Full Stack Developer with over ${years} years of experience in the banking sector. Java 17 and 21, Spring Boot, microservices and messaging with Kafka and RabbitMQ on the server; Angular and TypeScript on the client.`,
+  es: 'Desarrollador Java Backend y Full Stack con Java, Spring Boot y Angular. Experiencia en software bancario desde noviembre de 2024, primero en formación profesional dual y prácticas, y con contrato indefinido a jornada completa desde julio de 2025.',
+  en: 'Java Backend and Full Stack Developer with Java, Spring Boot and Angular. Banking software experience since November 2024, first through dual vocational training and internship, and full-time on a permanent contract since July 2025.',
 } as const;
 
 const workModeLine = lang === 'es' ? 'Remoto desde España' : 'Remote from Spain';
@@ -74,10 +72,10 @@ const h2Class = 'editorial-title cv-section-title mt-10 border-t border-line pt-
     </p>
     <div class="cv-actions no-print">
       <a href={pdfHref} download={CV_PDF_NAME} class="button button--primary">
-        {lang === 'es' ? 'Descargar CV en PDF' : 'Download PDF résumé'}
+        {lang === 'es' ? 'Descargar CV en PDF' : 'Download Spanish PDF résumé'}
       </a>
       <a href={pdfHref} target="_blank" rel="noopener noreferrer" data-print-pdf class="button button--secondary">
-        {lang === 'es' ? 'Abrir PDF para imprimir' : 'Open PDF to print'}
+        {lang === 'es' ? 'Abrir PDF para imprimir' : 'Open Spanish PDF to print'}
       </a>
     </div>
   </div>

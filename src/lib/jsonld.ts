@@ -6,7 +6,6 @@ import { PORTRAIT_PATH, SITE } from './site';
 
 const PERSON_ID = `${SITE}/#person`;
 const WEBSITE_ID = `${SITE}/#website`;
-const PROFILEPAGE_ID = `${SITE}/#profilepage`;
 
 const knowsAbout: Record<Lang, string[]> = {
   es: [
@@ -48,13 +47,8 @@ const knowsAbout: Record<Lang, string[]> = {
 };
 
 const personDescription: Record<Lang, string> = {
-  es: 'Desarrollador Full Stack con orientación backend (Java, Spring Boot, Kafka) y Angular, en el sector bancario. Cáceres, España. Remoto.',
-  en: 'Backend-oriented Full Stack Developer (Java, Spring Boot, Kafka) and Angular, in the banking sector. Based in Cáceres, Spain. Remote.',
-};
-
-const profilePageName: Record<Lang, string> = {
-  es: 'Manuel Cobos Solís | Desarrollador Full Stack Java y Angular',
-  en: 'Manuel Cobos Solís | Full Stack Developer (Java, Angular)',
+  es: 'Desarrollador Java Backend y Full Stack con Java, Spring Boot y Angular, en el sector bancario. Cáceres, España. Remoto.',
+  en: 'Java Backend and Full Stack Developer with Java, Spring Boot and Angular, in the banking sector. Based in Cáceres, Spain. Remote.',
 };
 
 /** `profile.lastUpdated` es una fecha sin hora; los validadores de schema.org
@@ -93,33 +87,21 @@ function personNode(lang: Lang) {
     hasCredential: [
       {
         '@type': 'EducationalOccupationalCredential',
-        name: 'English B1 Certificate',
+        name: 'B1 English Certificate',
         credentialCategory: 'certification',
         recognizedBy: { '@type': 'Organization', name: 'Cambridge University Press & Assessment' },
       },
       {
         '@type': 'EducationalOccupationalCredential',
-        name: 'English B2 Certificate',
+        name: 'English B2.1 Certificate',
         credentialCategory: 'certification',
         recognizedBy: { '@type': 'Organization', name: 'goFLUENT' },
       },
       {
         '@type': 'EducationalOccupationalCredential',
-        name: 'Java Development School',
-        credentialCategory: 'certification',
-        recognizedBy: { '@type': 'Organization', name: 'Sinensia IT Solutions' },
-      },
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'LPIC 1',
+        name: 'LPIC-1',
         credentialCategory: 'certification',
         recognizedBy: { '@type': 'Organization', name: 'Linux Professional Institute' },
-      },
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
-        credentialCategory: 'certification',
-        recognizedBy: { '@type': 'Organization', name: 'Salesforce' },
       },
     ],
     sameAs: [profile.github, profile.linkedin, profile.orcid],
@@ -149,16 +131,16 @@ function breadcrumb(items: { name: string; url: string }[]) {
   };
 }
 
-export function homeGraph(lang: Lang, pageUrl: string) {
+export function homeGraph(lang: Lang, pageUrl: string, title: string) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       websiteNode(),
       {
         '@type': 'ProfilePage',
-        '@id': PROFILEPAGE_ID,
+        '@id': `${pageUrl}#profilepage`,
         url: pageUrl,
-        name: profilePageName[lang],
+        name: title,
         inLanguage: lang === 'es' ? 'es-ES' : 'en',
         isPartOf: { '@id': WEBSITE_ID },
         dateModified: isoDateTime(profile.lastUpdated),

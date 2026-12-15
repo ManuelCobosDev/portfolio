@@ -31,7 +31,7 @@ export const stackGroups: StackGroup[] = [
       es: [
         'Java 17',
         'Java 21',
-        'Spring Boot',
+        'Spring Boot 3 y 4',
         'Spring MVC',
         'Spring Security',
         'Spring Data JPA',
@@ -46,7 +46,7 @@ export const stackGroups: StackGroup[] = [
       en: [
         'Java 17',
         'Java 21',
-        'Spring Boot',
+        'Spring Boot 3 and 4',
         'Spring MVC',
         'Spring Security',
         'Spring Data JPA',
@@ -64,7 +64,7 @@ export const stackGroups: StackGroup[] = [
     label: { es: 'Frontend', en: 'Frontend' },
     items: {
       es: [
-        'Angular 15–20 (migraciones completas hasta la 20)',
+        'Angular 15–22 (migraciones completas hasta la 20)',
         'TypeScript',
         'RxJS',
         'Signals',
@@ -73,7 +73,7 @@ export const stackGroups: StackGroup[] = [
         'Vitest',
       ],
       en: [
-        'Angular 15–20 (full migrations up to 20)',
+        'Angular 15–22 (full migrations up to 20)',
         'TypeScript',
         'RxJS',
         'Signals',
@@ -93,8 +93,8 @@ export const stackGroups: StackGroup[] = [
   {
     label: { es: 'Bases de datos', en: 'Databases' },
     items: {
-      es: ['PostgreSQL', 'Oracle', 'SQL Server', 'MySQL', 'MongoDB'],
-      en: ['PostgreSQL', 'Oracle', 'SQL Server', 'MySQL', 'MongoDB'],
+      es: ['PostgreSQL', 'Oracle', 'SQL Server', 'MySQL', 'MongoDB', 'SQL'],
+      en: ['PostgreSQL', 'Oracle', 'SQL Server', 'MySQL', 'MongoDB', 'SQL'],
     },
   },
   {
@@ -106,10 +106,14 @@ export const stackGroups: StackGroup[] = [
         'OpenShift',
         'ArgoCD',
         'GitHub Actions',
+        'CI/CD',
+        'Git',
+        'Jenkins',
         'Maven',
         'SonarQube',
         'Trivy',
         'JUnit 5',
+        'JaCoCo',
         'Mockito',
         'Vault',
         'SFTP',
@@ -126,10 +130,14 @@ export const stackGroups: StackGroup[] = [
         'OpenShift',
         'ArgoCD',
         'GitHub Actions',
+        'CI/CD',
+        'Git',
+        'Jenkins',
         'Maven',
         'SonarQube',
         'Trivy',
         'JUnit 5',
+        'JaCoCo',
         'Mockito',
         'Vault',
         'SFTP',
