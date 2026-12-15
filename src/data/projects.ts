@@ -107,9 +107,9 @@ export const projects = [
     repository: 'https://github.com/ManuelCobosDev/portfolio',
     evidence: 'https://github.com/ManuelCobosDev/portfolio/tree/main/tests/e2e',
     image: {
-      file: { es: 'portfolio-v21-es', en: 'portfolio-v21-en' },
+      file: { es: 'portfolio-v212-es', en: 'portfolio-v212-en' },
       width: 1440,
-      height: 630,
+      height: 576,
       alt: {
         es: 'Portada de manuelcobos.dev con el perfil profesional, el retrato y el acceso a proyectos.',
         en: 'manuelcobos.dev homepage showing Manuel’s professional profile, portrait and projects link.',

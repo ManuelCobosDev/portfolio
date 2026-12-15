@@ -20,7 +20,7 @@ const description = pick(project.metaDescription, lang);
 const canonical = SITE + projectPath(lang, project.slug);
 const spanishUrl = SITE + projectPath('es', project.slug);
 const englishUrl = SITE + projectPath('en', project.slug);
-const ogImage = `${SITE}/og/project-${project.slug}-v2${project.slug === 'portfolio' ? `-${lang}` : ''}.jpg`;
+const ogImage = `${SITE}/og/project-${project.slug}-${project.slug === 'portfolio' ? `v212-${lang}` : 'v2'}.jpg`;
 const expTitle = pick({ es: 'Decisión de ingeniería', en: 'Engineering decision' }, lang);
 const summarySections = [
   { title: pick({ es: 'Contexto', en: 'Context' }, lang), text: pick(project.context, lang) },

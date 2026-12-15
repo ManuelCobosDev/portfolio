@@ -58,16 +58,16 @@ test('project captures follow the selected theme and the page language', async (
   await page.goto('/en/projects/portfolio/');
   const capture = page.getByRole('img', { name: /manuelcobos.dev homepage/ });
   const selected = () => capture.evaluate((image: HTMLImageElement) => image.currentSrc);
-  await expect.poll(selected).toMatch(/portfolio-v21-en-dark(?:-720)?\.webp$/);
+  await expect.poll(selected).toMatch(/portfolio-v212-en-dark(?:-720)?\.webp$/);
   await page.locator('[data-theme-toggle]').click();
-  await expect.poll(selected).toMatch(/portfolio-v21-en(?:-720)?\.webp$/);
+  await expect.poll(selected).toMatch(/portfolio-v212-en(?:-720)?\.webp$/);
   await page.reload();
-  await expect.poll(selected).toMatch(/portfolio-v21-en(?:-720)?\.webp$/);
+  await expect.poll(selected).toMatch(/portfolio-v212-en(?:-720)?\.webp$/);
   await page.locator('header a[hreflang="es"]').click();
   await expect(page).toHaveURL(/\/proyectos\/portfolio\/$/);
   await expect
     .poll(() => page.locator('.case-figure img').evaluate((image: HTMLImageElement) => image.currentSrc))
-    .toMatch(/portfolio-v21-es(?:-720)?\.webp$/);
+    .toMatch(/portfolio-v212-es(?:-720)?\.webp$/);
 });
 
 test('project navigation scrolls to contact on the current case', async ({ page }) => {
