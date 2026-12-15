@@ -1,6 +1,7 @@
 ---
 import type { HeadProps } from '../components/Seo.astro';
 import Seo from '../components/Seo.astro';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -41,6 +42,7 @@ const htmlLang = lang === 'es' ? 'es-ES' : 'en';
       <slot />
     </main>
     <Footer lang={lang} alternateHref={alternateHref} />
+    <AnalyticsConsent lang={lang} />
     <script>
       import { initTheme } from '../scripts/theme';
       import { initMenu } from '../scripts/menu';

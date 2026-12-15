@@ -58,6 +58,11 @@ const otherLangCode = lang === 'es' ? 'en' : 'es';
         class="text-muted hover:text-ink inline-flex min-h-11 min-w-11 items-center underline underline-offset-4"
         >LinkedIn</a
       >
+      <button
+        type="button"
+        data-consent-open
+        class="text-muted hover:text-ink inline-flex min-h-11 items-center underline underline-offset-4"
+      >{lang === 'es' ? 'Ajustes de cookies' : 'Cookie settings'}</button>
       <a
         href={alternateHref}
         hreflang={otherLangCode}

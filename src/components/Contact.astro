@@ -12,7 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const id = lang === 'es' ? 'contacto' : 'contact';
 const title = lang === 'es' ? 'Hablemos' : 'Let’s talk';
-const workMode = lang === 'es' ? 'Disponible para trabajar en remoto' : 'Available for remote work';
+const workMode = lang === 'es' ? 'Disponible para trabajar en remoto desde España' : 'Available to work remotely from Spain';
 const addressLine = `${pick(profile.location, lang)} · ${workMode}`;
 ---
 

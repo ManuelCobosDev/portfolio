@@ -113,11 +113,11 @@ test.describe('language switch', () => {
     await page.goto('/');
     await page.locator('a[hreflang="en"]').first().click();
     await page.waitForURL('**/en/');
-    await expect(page.locator('.hero-role')).toContainText('Full Stack Developer');
+    await expect(page.locator('.hero-role')).toContainText('Java and Angular Full Stack');
 
     await page.locator('a[hreflang="es"]').first().click();
     await page.waitForURL('**/');
-    await expect(page.locator('.hero-role')).toContainText('Desarrollador Full Stack');
+    await expect(page.locator('.hero-role')).toContainText('Full Stack Java y Angular');
   });
 });
 

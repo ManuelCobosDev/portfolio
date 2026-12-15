@@ -154,7 +154,7 @@ Tras cada despliegue conviene comprobar las cabeceras:
 ```bash
 curl -I https://manuelcobos.dev/
 curl -I https://manuelcobos.dev/fonts/manrope-latin-wght-normal.woff2
-curl -I https://manuelcobos.dev/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf
+curl -I https://manuelcobos.dev/cv/Manuel-Cobos-Solis-CV-6568343a.pdf
 curl -I https://manuelcobos.dev/una-url-inexistente
 ```
 
@@ -173,7 +173,7 @@ servido con el `404.html` del sitio en la URL inexistente.
   paridad es/en de la portada y presencia de los datos personales críticos.
 - **Archivos servidos:** sitemap, `robots.txt`, `llms.txt`, `manifest`,
   `_headers`, favicon 32×32 válido, retrato presente y `404.html` fuera del
-  índice. Sin `_redirects` y sin comentarios HTML en el resultado.
+  índice. La única redirección es el PDF antiguo al CV actual, y no hay comentarios HTML en el resultado.
 - **Presupuestos:** 35 KB gzip y 110 KB en bruto por documento, 10 KB de JS
   total en gzip, 120 KB por archivo de `/_astro/` y 100 KB de fuentes.
 
@@ -207,9 +207,17 @@ En el panel de Cloudflare:
 - Comando de deploy: `npx wrangler deploy`.
 - Variable de entorno `NODE_VERSION` con el valor de `.nvmrc`.
 - Dominio personalizado `manuelcobos.dev`, con `www` redirigido al dominio raíz.
-- Early Hints y Crawler Hints activados; Rocket Loader, Email Address
-  Obfuscation y Web Analytics desactivados; `robots.txt` gestionado por
-  Cloudflare desactivado (el sitio sirve el suyo).
+- HTTPS está siempre activado. `www.manuelcobos.dev` redirige con 301 al dominio
+  raíz y conserva ruta y query string; ambos hosts usan el Worker `portfolio`.
+- Early Hints está activado. Para que aporte precargas, las respuestas deben
+  incluir cabeceras `Link`; `public/_headers` no define ninguna actualmente.
+- Brotli y HTTP/3 están activados; Rocket Loader está desactivado. La
+  ofuscación de direcciones de correo está activada. Cloudflare no sustituye el
+  `robots.txt` del sitio; Crawler Hints/Web Analytics están desactivados.
+- El Worker solo entrega assets estáticos y no ejecuta código por solicitud.
+  Workers Logs no ofrece trazas de las peticiones de assets en este despliegue;
+  Logpush permanece desactivado. Para seguimiento gratuito, consulta las
+  analíticas agregadas de la zona en Cloudflare.
 
 > **No añadas el adaptador `@astrojs/cloudflare`.** El sitio es totalmente
 > estático y la ruta `/og/*.png` genera las imágenes con `satori` y
@@ -218,3 +226,11 @@ En el panel de Cloudflare:
 > falla con `UNLOADABLE_DEPENDENCY ... resvgjs.linux-x64-musl.node`. Tener
 > `wrangler.jsonc` en el repositorio evita además que `wrangler deploy` lance su
 > autoconfiguración y añada ese adaptador por su cuenta.
+
+## Analítica
+
+Google Tag Manager usa el contenedor `GTM-M832GBFC`. El script solo se carga
+después de aceptar analítica; la preferencia se guarda en el navegador y puede
+cambiarse desde **Ajustes de cookies** en el pie de página. Si se rechaza o no
+se elige, el contenedor no se carga. El contenedor debe tener configuradas sus
+propias etiquetas de analítica para registrar visitas o eventos.

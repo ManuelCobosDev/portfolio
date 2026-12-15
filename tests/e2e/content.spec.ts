@@ -16,7 +16,7 @@ test.describe('footer and contact', () => {
       const hrefs = links.map((link) => link.href);
       const home = lang === 'es' ? '/' : '/en/';
       const cv = lang === 'es' ? '/cv/' : '/en/cv/';
-      const pdf = '/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf';
+      const pdf = '/cv/Manuel-Cobos-Solis-CV-6568343a.pdf';
       expect(hrefs).toContain(home);
       expect(hrefs).toContain(cv);
       expect(hrefs).toContain(pdf);
