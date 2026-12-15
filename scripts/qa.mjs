@@ -178,7 +178,16 @@ for (const p of pages) {
   const ids = new Set();
   for (const doc of jsonLd) {
     const graph = doc['@graph'] ?? [doc];
+    const person = graph.find((node) => node['@type'] === 'Person');
     for (const node of graph) {
+      if (node['@type'] === 'ProfilePage') {
+        if (node.url !== p.url) fail(`${p.url}: ProfilePage url must match the page URL.`);
+        if (node['@id'] !== `${p.url}#profilepage`)
+          fail(`${p.url}: ProfilePage @id must be derived from its page URL.`);
+        if (!person?.['@id'] || node.mainEntity?.['@id'] !== person['@id']) {
+          fail(`${p.url}: ProfilePage mainEntity must reference the Person in the same graph.`);
+        }
+      }
       if (!node['@type']) fail(`${p.url}: JSON-LD node missing @type.`);
       if (node['@id']) {
         if (ids.has(node['@id'])) fail(`${p.url}: duplicate JSON-LD @id ${node['@id']}.`);
@@ -435,7 +444,7 @@ if (!existsSync(headersFile)) {
     'X-Robots-Tag: noindex',
     '/_astro/*',
     '/fonts/*',
-    '/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf',
+    '/cv/Manuel-Cobos-Solis-CV-6568343a.pdf',
   ]) {
     if (!raw.includes(rule)) fail(`_headers is missing "${rule}".`);
   }
@@ -451,8 +460,17 @@ if (!existsSync(notFoundFile)) {
   if (!robots.includes('noindex')) fail('404.html must be noindex.');
 }
 
-// 22c. No _redirects file.
-if (existsSync(join(dist, '_redirects'))) fail('_redirects must not be present.');
+// 22c. Only the legacy CV URL redirects to the current hashed PDF.
+const redirectsPath = join(dist, '_redirects');
+if (!existsSync(redirectsPath)) fail('_redirects must contain the legacy CV redirect.');
+const redirects = readFileSync(redirectsPath, 'utf-8').trim().split(/\r?\n/);
+const expectedRedirect = '/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf /cv/Manuel-Cobos-Solis-CV-6568343a.pdf 301';
+if (redirects.length !== 1 || redirects[0].trim() !== expectedRedirect) {
+  fail('_redirects must contain exactly the permanent redirect from the previous CV PDF to the current CV PDF.');
+}
+if (!existsSync(join(dist, 'cv/Manuel-Cobos-Solis-CV-6568343a.pdf'))) {
+  fail('The current CV PDF redirect destination must exist.');
+}
 
 // 21b. favicon.ico is a valid 32x32 ICO.
 const icoFile = join(dist, 'favicon.ico');
@@ -535,8 +553,8 @@ const FACTS = [
   { id: 'name', es: 'Manuel Cobos Solís', en: 'Manuel Cobos Solís', scope: 'all', caseSensitive: true },
   {
     id: 'role',
-    es: 'Desarrollador Full Stack · Backend Java',
-    en: 'Full Stack Developer · Java Backend',
+    es: 'Desarrollador Full Stack (Backend oriented)',
+    en: 'Full Stack Developer (Backend oriented)',
     scope: 'home',
   },
   { id: 'city', es: 'Cáceres, Extremadura, España', en: 'Cáceres, Extremadura, Spain', scope: 'home+cv' },
@@ -557,11 +575,16 @@ const FACTS = [
   },
   {
     id: 'cert1',
-    es: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
-    en: 'MuleSoft Certified Developer – Integration and API Associate (Mule 3)',
+    es: 'LPIC-1 (2023)',
+    en: 'LPIC-1 (2023)',
     scope: 'home+cv',
   },
-  { id: 'status', es: 'abierto a oportunidades', en: 'open to Full Stack', scope: 'home' },
+  {
+    id: 'status',
+    es: 'Estoy abierto por igual a oportunidades de Backend Java o Full Stack Java y Angular, en remoto desde España.',
+    en: 'I am equally open to Java Backend or Java and Angular Full Stack roles, working remotely from Spain.',
+    scope: 'home',
+  },
 ];
 
 const NEGATIVE_FACTS = [

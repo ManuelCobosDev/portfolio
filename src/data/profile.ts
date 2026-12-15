@@ -10,7 +10,7 @@ export const profile = {
   github: 'https://github.com/ManuelCobosDev',
   orcid: 'https://orcid.org/0009-0000-5426-8924',
   certificationsUrl: 'https://www.linkedin.com/in/manuelcobos/details/certifications/',
-  lastUpdated: '2026-10-31',
+  lastUpdated: '2026-12-15',
   experienceStart: '2024-03-01',
   employer: 'Viewnext',
   employerUrl: 'https://www.viewnext.com/',
@@ -43,12 +43,12 @@ export const profile = {
     en: 'Viewnext · client Banco Santander',
   } as L<string>,
   languages: {
-    es: 'Español (nativo) · Inglés (B1 · B2)',
-    en: 'Spanish (native) · English (B1 · B2)',
+    es: 'Español (nativo) · Inglés (B1, Cambridge)',
+    en: 'Spanish (native) · English (B1, Cambridge)',
   } as L<string>,
   mainStack: {
-    es: 'Java 17/21 · Spring Boot · Kafka · RabbitMQ · Angular 15–20 · PostgreSQL',
-    en: 'Java 17/21 · Spring Boot · Kafka · RabbitMQ · Angular 15–20 · PostgreSQL',
+    es: 'Java 17/21 · Spring Boot 3/4 · Kafka · RabbitMQ · Angular 15–22 · PostgreSQL',
+    en: 'Java 17/21 · Spring Boot 3/4 · Kafka · RabbitMQ · Angular 15–22 · PostgreSQL',
   } as L<string>,
   ogTagline: {
     es: 'Java · Spring Boot · Kafka · Angular',

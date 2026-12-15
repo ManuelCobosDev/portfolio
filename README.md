@@ -154,7 +154,7 @@ Tras cada despliegue conviene comprobar las cabeceras:
 ```bash
 curl -I https://manuelcobos.dev/
 curl -I https://manuelcobos.dev/fonts/manrope-latin-wght-normal.woff2
-curl -I https://manuelcobos.dev/cv/Manuel-Cobos-Solis-CV-ae560ece.pdf
+curl -I https://manuelcobos.dev/cv/Manuel-Cobos-Solis-CV-6568343a.pdf
 curl -I https://manuelcobos.dev/una-url-inexistente
 ```
 
@@ -173,7 +173,7 @@ servido con el `404.html` del sitio en la URL inexistente.
   paridad es/en de la portada y presencia de los datos personales críticos.
 - **Archivos servidos:** sitemap, `robots.txt`, `llms.txt`, `manifest`,
   `_headers`, favicon 32×32 válido, retrato presente y `404.html` fuera del
-  índice. Sin `_redirects` y sin comentarios HTML en el resultado.
+  índice. La única redirección es el PDF antiguo al CV actual, y no hay comentarios HTML en el resultado.
 - **Presupuestos:** 35 KB gzip y 110 KB en bruto por documento, 10 KB de JS
   total en gzip, 120 KB por archivo de `/_astro/` y 100 KB de fuentes.
 
