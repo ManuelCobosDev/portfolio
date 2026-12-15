@@ -207,9 +207,17 @@ En el panel de Cloudflare:
 - Comando de deploy: `npx wrangler deploy`.
 - Variable de entorno `NODE_VERSION` con el valor de `.nvmrc`.
 - Dominio personalizado `manuelcobos.dev`, con `www` redirigido al dominio raíz.
-- Early Hints y Crawler Hints activados; Rocket Loader, Email Address
-  Obfuscation y Web Analytics desactivados; `robots.txt` gestionado por
-  Cloudflare desactivado (el sitio sirve el suyo).
+- HTTPS está siempre activado. `www.manuelcobos.dev` redirige con 301 al dominio
+  raíz y conserva ruta y query string; ambos hosts usan el Worker `portfolio`.
+- Early Hints está activado. Para que aporte precargas, las respuestas deben
+  incluir cabeceras `Link`; `public/_headers` no define ninguna actualmente.
+- Brotli y HTTP/3 están activados; Rocket Loader está desactivado. La
+  ofuscación de direcciones de correo está activada. Cloudflare no sustituye el
+  `robots.txt` del sitio; Crawler Hints/Web Analytics están desactivados.
+- El Worker solo entrega assets estáticos y no ejecuta código por solicitud.
+  Workers Logs no ofrece trazas de las peticiones de assets en este despliegue;
+  Logpush permanece desactivado. Para seguimiento gratuito, consulta las
+  analíticas agregadas de la zona en Cloudflare.
 
 > **No añadas el adaptador `@astrojs/cloudflare`.** El sitio es totalmente
 > estático y la ruta `/og/*.png` genera las imágenes con `satori` y
