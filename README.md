@@ -226,3 +226,11 @@ En el panel de Cloudflare:
 > falla con `UNLOADABLE_DEPENDENCY ... resvgjs.linux-x64-musl.node`. Tener
 > `wrangler.jsonc` en el repositorio evita además que `wrangler deploy` lance su
 > autoconfiguración y añada ese adaptador por su cuenta.
+
+## Analítica
+
+Google Tag Manager usa el contenedor `GTM-M832GBFC`. El script solo se carga
+después de aceptar analítica; la preferencia se guarda en el navegador y puede
+cambiarse desde **Ajustes de cookies** en el pie de página. Si se rechaza o no
+se elige, el contenedor no se carga. El contenedor debe tener configuradas sus
+propias etiquetas de analítica para registrar visitas o eventos.
