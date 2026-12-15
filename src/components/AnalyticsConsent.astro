@@ -1,0 +1,82 @@
+---
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: 'Analítica opcional',
+    message: 'Si aceptas, Google Tag Manager podrá cargar las herramientas de analítica configuradas para este sitio. Puedes rechazar o cambiar tu elección cuando quieras.',
+    accept: 'Aceptar analítica',
+    reject: 'Rechazar',
+    settings: 'Ajustes de cookies',
+  },
+  en: {
+    title: 'Optional analytics',
+    message: 'If you accept, Google Tag Manager can load the analytics tools configured for this site. You can reject or change your choice at any time.',
+    accept: 'Accept analytics',
+    reject: 'Reject',
+    settings: 'Cookie settings',
+  },
+} as const;
+---
+<div
+  data-analytics-consent
+  class="fixed inset-x-4 bottom-4 z-50 mx-auto hidden max-w-xl rounded-lg border border-line bg-surface p-5 text-ink shadow-xl"
+  role="region"
+  aria-label={copy[lang].title}
+>
+  <h2 class="text-lg font-bold">{copy[lang].title}</h2>
+  <p class="mt-2 text-sm text-muted">{copy[lang].message}</p>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button type="button" data-consent-accept class="button button--primary">{copy[lang].accept}</button>
+    <button type="button" data-consent-reject class="button button--secondary">{copy[lang].reject}</button>
+  </div>
+</div>
+<script>
+  const key = 'analytics-consent';
+  const panel = document.querySelector<HTMLElement>('[data-analytics-consent]');
+
+  function loadTagManager() {
+    if (document.querySelector('[data-google-tag-manager]')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    window.gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.gtag('js', new Date());
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M832GBFC';
+    script.dataset.googleTagManager = '';
+    document.head.append(script);
+  }
+
+  function saveConsent(value: 'granted' | 'denied') {
+    localStorage.setItem(key, value);
+    panel?.classList.add('hidden');
+    if (value === 'granted') loadTagManager();
+  }
+
+  if (localStorage.getItem(key) === 'granted') {
+    loadTagManager();
+  } else if (localStorage.getItem(key) !== 'denied') {
+    panel?.classList.remove('hidden');
+  }
+
+  panel?.querySelector('[data-consent-accept]')?.addEventListener('click', () => saveConsent('granted'));
+  panel?.querySelector('[data-consent-reject]')?.addEventListener('click', () => saveConsent('denied'));
+  document.querySelector('[data-consent-open]')?.addEventListener('click', () => {
+    panel?.classList.remove('hidden');
+    panel?.querySelector<HTMLButtonElement>('[data-consent-accept]')?.focus();
+  });
+</script>
