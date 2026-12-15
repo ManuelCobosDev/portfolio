@@ -12,8 +12,8 @@ const MONOGRAM_PATHS = [
   'M140.284 11.716A40 40 0 1 0 140.284 68.284L128.971 56.971A24 24 0 1 1 128.971 23.029Z',
 ];
 
-const INK = '#20291E';
-const LIME = '#DAF879';
+const INK = '#212439';
+const LIME = '#C2C6FF';
 
 /** Builds the monogram inside a square canvas; maskable icons use a full-bleed square. */
 function monogramSvg({ size, bg, color, scale, tx, ty, rx = 0 }) {

@@ -31,7 +31,7 @@ links.splice(contactIndex < 0 ? links.length : contactIndex, 0, {
 
 <nav
   aria-label={pick(ui['nav.label'], lang)}
-  class={mobile ? 'shell flex flex-col py-2' : 'hidden items-center gap-6 lg:flex'}
+  class={mobile ? 'shell flex flex-col py-2' : 'hidden items-center gap-2 lg:flex'}
 >
   {
     links.map(({ key, href, label }) => (
@@ -40,8 +40,8 @@ links.splice(contactIndex < 0 ? links.length : contactIndex, 0, {
         data-nav-link={key !== 'cv' ? '' : undefined}
         aria-current={key === 'cv' && cvCurrent ? 'page' : undefined}
         class:list={[
-          'nav-link text-ink inline-flex min-h-11 min-w-11 items-center font-bold',
-          mobile ? 'border-line border-b py-2 last:border-b-0' : 'px-1 text-[15px]',
+          'nav-link text-ink inline-flex min-h-11 min-w-11 items-center justify-center font-bold',
+          mobile ? 'border-line border-b py-2 last:border-b-0' : 'px-3 text-[15px]',
           { 'is-current': (key === 'cv' && cvCurrent) || (key === 'projects' && workCurrent) },
         ]}
       >

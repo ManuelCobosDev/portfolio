@@ -24,10 +24,13 @@ test.describe('design tokens and structure', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 242, 233)');
-    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('background-color', 'rgb(218, 248, 121)');
+    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('background-color', 'rgb(65, 69, 143)');
+    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('color', 'rgb(255, 254, 248)');
     await page.emulateMedia({ colorScheme: 'dark' });
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(21, 25, 19)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(21, 23, 34)');
     await expect(page.locator('body')).toHaveCSS('color', 'rgb(244, 242, 233)');
+    await expect(page.locator('.hero-actions .button--primary')).toHaveCSS('background-color', 'rgb(194, 198, 255)');
+    await expect(page.locator('.contact-section .button--primary')).toHaveCSS('background-color', 'rgb(194, 198, 255)');
   });
 
   test('title, section and copy use the editorial hierarchy', async ({ page }) => {
@@ -106,6 +109,21 @@ test.describe('interactions', () => {
     await page.waitForTimeout(400);
     const current = await page.locator('nav[aria-label] a[aria-current]').first().getAttribute('href');
     expect(current).toContain('#contacto');
+  });
+
+  test('active navigation clears when returning above the first tracked section', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#contacto').scrollIntoViewIfNeeded();
+    await expect(page.locator('header nav:visible a[aria-current]')).toHaveAttribute('href', '/#contacto');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(page.locator('header nav:visible a[aria-current]')).toHaveCount(0);
+  });
+
+  test('page scrolling is smooth unless reduced motion is requested', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.locator('html').evaluate((element) => getComputedStyle(element).scrollBehavior)).toBe('smooth');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await page.locator('html').evaluate((element) => getComputedStyle(element).scrollBehavior)).toBe('auto');
   });
 
   test('deep link /#contacto marks the section', async ({ page }) => {

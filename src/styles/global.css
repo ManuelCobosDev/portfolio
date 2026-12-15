@@ -3,6 +3,7 @@
 /* Limit the content scan to site source; the default scan also picks up
    Markdown and emits unused utilities. */
 @source '../**/*.{astro,ts}';
+@source not inline('transition');
 
 /* Self-hosted, Latin-only faces; public/fonts is filled by
    scripts/prepare-assets.mjs. */
@@ -64,27 +65,27 @@
 
 :root {
   color-scheme: light;
-  --bg: light-dark(#f4f2e9, #151913);
-  --surface: light-dark(#fffef8, #20251c);
-  --surface-2: light-dark(#e9eadf, #252d22);
-  --ink: light-dark(#192018, #f4f2e9);
-  --muted: light-dark(#515b4c, #bbc4b3);
-  --subtle: light-dark(#515b4c, #a5b19e);
-  --line: light-dark(#cdd1c2, #454e40);
-  --accent: light-dark(#365618, #daf879);
-  --accent-hover: light-dark(#254207, #e8ffa9);
+  --bg: light-dark(#f4f2e9, #151722);
+  --surface: light-dark(#fffef8, #202235);
+  --surface-2: light-dark(#e9e8e2, #292b40);
+  --ink: light-dark(#191b24, #f4f2e9);
+  --muted: light-dark(#51545f, #c0c2d0);
+  --subtle: light-dark(#51545f, #aeb1c5);
+  --line: light-dark(#cdccd0, #4a4b60);
+  --accent: light-dark(#41458f, #c2c6ff);
+  --accent-hover: light-dark(#333772, #d9dbff);
   --accent-ink: var(--accent);
-  --accent-soft: light-dark(#e2ebcc, #354225);
-  --on-accent: light-dark(#fffef8, #192018);
+  --accent-soft: light-dark(#e5e6f4, #343650);
+  --on-accent: light-dark(#fffef8, #212439);
   --logo: var(--ink);
-  --focus: light-dark(#5d721f, #daf879);
-  --stage: #20291e;
+  --focus: light-dark(#41458f, #c2c6ff);
+  --stage: #212439;
   --stage-ink: #f4f2e9;
-  --stage-muted: #c2cebb;
-  --stage-line: #62705a;
-  --action-bg: #daf879;
-  --action-hover: #c8e858;
-  --action-ink: #192018;
+  --stage-muted: #c2c4d2;
+  --stage-line: #686a82;
+  --action-bg: light-dark(#41458f, #c2c6ff);
+  --action-hover: light-dark(#333772, #d9dbff);
+  --action-ink: light-dark(#fffef8, #212439);
   --error: light-dark(#972f2b, #ffb4ab);
   --font-display: 'Instrument Serif', Georgia, serif;
 }
@@ -211,7 +212,7 @@
     gap: 0.5rem;
     padding: 0.625rem 1rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     font-size: 0.9375rem;
     font-weight: 700;
     line-height: 1.4;
@@ -247,6 +248,9 @@
   .stage {
     background: var(--stage);
     color: var(--stage-ink);
+    --action-bg: #c2c6ff;
+    --action-hover: #d9dbff;
+    --action-ink: #212439;
     --focus: var(--action-bg);
   }
 
@@ -256,7 +260,19 @@
       transition:
         background-color 140ms ease,
         color 140ms ease,
-        border-color 140ms ease;
+        border-color 140ms ease,
+        box-shadow 140ms ease-out,
+        transform 140ms ease-out;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0.3rem 0.8rem rgb(20 22 40 / 12%);
+      }
+
+      .button:active {
+        transform: translateY(1px);
+      }
     }
   }
 
@@ -302,19 +318,64 @@
   }
 
   .nav-link {
+    position: relative;
     text-decoration: none;
   }
 
+  .nav-link::after {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.3rem;
+    left: 0.75rem;
+    height: 2px;
+    content: '';
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: center;
+  }
+
   .nav-link:hover {
-    color: var(--ink);
+    color: var(--accent);
+    background-color: var(--surface-2);
+    border-radius: var(--radius-sm);
   }
 
   .nav-link.is-current {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 6px;
+    color: var(--accent);
+  }
+
+  .nav-link.is-current::after {
+    transform: scaleX(1);
+  }
+
+  [data-menu] .nav-link::after {
+    right: calc(50% - 1rem);
+    left: calc(50% - 1rem);
+  }
+
+  details[data-menu][open] > div {
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.08);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-link::after {
+      transition: transform 160ms ease;
+    }
+
+    details[data-menu][open] > div {
+      animation: menu-panel-in 160ms ease both;
+    }
+    @keyframes menu-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(-0.4rem);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   }
 
   .menu-icon-x {
@@ -408,10 +469,10 @@
     --muted: #4c5c68;
     --subtle: #5b6b78;
     --line: #d5dbe1;
-    --accent: #08795e;
-    --accent-hover: #066a52;
-    --accent-ink: #065a45;
-    --accent-soft: #ddf3ec;
+    --accent: #41458f;
+    --accent-hover: #333772;
+    --accent-ink: #41458f;
+    --accent-soft: #e5e6f4;
     --on-accent: #ffffff;
     --logo: #0a1931;
   }
