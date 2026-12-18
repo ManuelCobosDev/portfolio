@@ -79,7 +79,7 @@ del sistema con `PW_CHANNEL=msedge` o `PW_CHANNEL=chrome`.
 | Secciones de navegación                           | `src/data/nav.ts`                                            |
 | Textos de la interfaz en ambos idiomas            | `src/i18n/ui.ts`                                             |
 | Rutas del currículum y nombre del PDF             | `src/lib/site.ts`                                            |
-| Retrato                                           | `public/images/manuel-cobos-solis-profile-picture.png` (3:4) |
+| Retrato                                           | `public/images/manuel-cobos-solis-profile-picture-0c46ef1c2d.webp` (original cuadrado, variantes 3:4) |
 | Cabeceras HTTP y caché                            | `public/_headers`                                            |
 
 ## Currículum para descarga
@@ -130,7 +130,7 @@ que configurar caché en el panel.
 | ------------------- | ----------------------------- | -------------------------------------------------------------------------- |
 | `/_astro/*`         | `max-age=31536000, immutable` | Assets con hash en el nombre. Hoy el build no emite ninguno (ver la nota). |
 | `/cv/<archivo>.pdf` | `max-age=31536000, immutable` | El nombre lleva el hash del contenido (ver arriba).                        |
-| `/images/*`         | `max-age=604800` (7 días)     | El retrato conserva el nombre, así que no puede cachearse para siempre.    |
+| `/images/*`         | `max-age=604800` (7 días)     | Los retratos incluyen una huella de contenido; las demás imágenes usan nombres estables.    |
 | `/fonts/*`          | `max-age=604800` (7 días)     | Nombres estables de las fuentes woff2.                                     |
 | `/og/*`             | `max-age=86400` (1 día)       | Se regeneran en cada build.                                                |
 | `/*`                | sin `Cache-Control`           | Solo añade las cabeceras de seguridad.                                     |

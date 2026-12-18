@@ -415,9 +415,9 @@ for (const f of [
   'apple-touch-icon.png',
   'icon-192.png',
   'icon-512.png',
-  'images/manuel-cobos-solis-profile-picture.png',
-  'images/manuel-cobos-solis-profile-480.webp',
-  'images/manuel-cobos-solis-profile-800.webp',
+  'images/manuel-cobos-solis-profile-picture-0c46ef1c2d.webp',
+  'images/manuel-cobos-solis-profile-480-0c46ef1c2d.webp',
+  'images/manuel-cobos-solis-profile-800-0c46ef1c2d.webp',
 ]) {
   if (!existsSync(join(dist, f))) fail(`missing static file: ${f}.`);
 }
@@ -486,8 +486,8 @@ if (existsSync(icoFile)) {
 
 // 21c. The portrait is required in CI.
 if (process.env.CI === 'true') {
-  const portraitSrc = join(root, 'public', 'images', 'manuel-cobos-solis-profile-picture.png');
-  if (!existsSync(portraitSrc)) fail('public/images/manuel-cobos-solis-profile-picture.png missing (required in CI).');
+  const portraitSrc = join(root, 'public', 'images', 'manuel-cobos-solis-profile-picture-0c46ef1c2d.webp');
+  if (!existsSync(portraitSrc)) fail('public/images/manuel-cobos-solis-profile-picture-0c46ef1c2d.webp missing (required in CI).');
 }
 
 // 23. Budgets: document HTML (incl. inlined CSS and JSON-LD).
