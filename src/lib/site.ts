@@ -6,8 +6,8 @@ export const SITE = 'https://manuelcobos.dev';
 export const CV_PDF_PATH = '/cv/Manuel-Cobos-Solis-CV-6568343a.pdf';
 export const CV_PDF_NAME = 'Manuel-Cobos-Solis-CV.pdf';
 
-/** URL estable del retrato original para datos estructurados y enlaces existentes. */
-export const PORTRAIT_PATH = '/images/manuel-cobos-solis-profile-picture.png';
+/** URL del retrato original para datos estructurados, con huella de contenido. */
+export const PORTRAIT_PATH = '/images/manuel-cobos-solis-profile-picture-0c46ef1c2d.webp';
 
 export interface Alternates {
   es: string;

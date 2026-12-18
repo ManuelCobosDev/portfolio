@@ -11,7 +11,7 @@ test.describe('hero and navigation', () => {
       await expect(portrait).toBeVisible();
       await expect(portrait).toHaveJSProperty('complete', true);
       expect(await portrait.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(
-        /profile-(480|800)\.webp$/,
+        /profile-(480|800)-[a-f0-9]{10}\.webp$/,
       );
       expect(
         await portrait.evaluate((image: HTMLImageElement) => image.naturalWidth / image.naturalHeight),
